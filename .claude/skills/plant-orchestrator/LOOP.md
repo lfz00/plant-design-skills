@@ -43,7 +43,7 @@ python SK/plant-orchestrator/scripts/source_check.py W <stage>                  
 - integrity FAIL → Critical. 블루에게 원복을 지시한다. 사용자가 그 변경(예: 계산 템플릿 추가)을 승인했으면 승인 문구를 로그에 남기고 `snap` 을 다시 찍는다.
 - 블루 보고의 결과줄과 네가 돌린 결과줄이 다르면 네 결과가 맞다. 차이는 Major 로 기록한다.
 
-완료 기준: 세 명령의 exit 코드를 로그에 적었다.
+완료 기준: 네 명령의 exit 코드를 로그에 적었다.
 
 ## R. 레드 공격
 
@@ -85,7 +85,7 @@ SK/plant-orchestrator/RED-TEAM.md 의 공통 + <stage> 공격을 전부 시도�
 
 ```
 ### <stage> r<r> — <ACCEPT | ESCALATE | 계속>
-- 게이트: check <exit> · same_twice <exit> · integrity <exit>
+- 게이트: check <exit> · same_twice <exit> · integrity <exit> · source_check <exit>
 - 레드: 공격 <n>개 시도, 결함 <n>건, 관찰 <n>건, 산출물 무변경 <예/아니오>
 | ID | 심각도 | 판정 | 사유 |
 - 다음 지시: <블루에게 보낸 결함 ID | 다음 단계 | 사용자에게 보낸 질문>

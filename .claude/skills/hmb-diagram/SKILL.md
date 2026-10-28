@@ -16,6 +16,18 @@ description: 열평형도(HMB, Heat & Mass Balance) 작성. Use when 공정 설�
 
 기획 의도와 규칙/AI 구분: [기획서.md](기획서.md)
 
+## 처음 따라 하기
+
+예시 `hmb.json` 으로 검사 → 생성 → 재검사를 한 번 돌려 스킬이 제대로 깔렸는지 본다. 이 폴더(`.claude/skills/hmb-diagram/`)에서 실행하고, 출력은 임시 폴더에 둔다.
+
+```bash
+python scripts/hmb_check.py examples/hmb.json                                  # 결과: PASS  (FAIL 0, WARN 0, 미확인 0)
+python scripts/hmb_build.py examples/hmb.json --out <임시폴더>                   # hmb.drawio · hmb.svg
+python scripts/hmb_check.py examples/hmb.json --diagram <임시폴더>/hmb.drawio    # 결과: PASS
+```
+
+PASS 면 준비 끝이다. 내 프로젝트는 아래 0~6단계를 따른다.
+
 ## 트리거 실행 (크론)
 
 크론이 `_handoff/` 의 md 트리거로 깨웠을 때만 해당한다. 규약: [../plant-orchestrator/HANDOFF.md](../plant-orchestrator/HANDOFF.md)
@@ -35,9 +47,13 @@ description: 열평형도(HMB, Heat & Mass Balance) 작성. Use when 공정 설�
    npx skills add agents365-ai/drawio-skill --skill drawio-skill -a claude-code -y
    ```
 2. `../drawio-skill/SKILL.md` 를 경로로 직접 읽는다. 이 스킬은 `disable-model-invocation: true` 라 자동으로 불려오지 않는다. 쓰는 곳은 "Export invariants" 절과 `scripts/validate.py` 뿐이다. XML 직접 작성·Mermaid·autolayout 경로는 쓰지 않는다(다이어그램은 `hmb_build.py` 가 만든다).
-3. 내보내기 도구는 `drawio --version`, Windows 는 `"C:\Program Files\draw.io\draw.io.exe" --version` 으로 확인한다. 물성 라이브러리는 `python -c "import CoolProp"` 로 확인한다. 없는 도구는 설치하기 전에 사용자 동의를 받는다.
+3. `.claude/skills/diagram-design/SKILL.md` 가 없으면 설치한다. 5단계의 `scripts/self_check.py` 가 이 레이어에 있다:
+   ```bash
+   npx skills add cathrynlavery/diagram-design --skill diagram-design -a claude-code -y
+   ```
+4. 내보내기 도구는 `drawio --version`, Windows 는 `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe` 또는 `C:\Program Files\draw.io\draw.io.exe` 에 `--version` 을 붙여 확인한다. 물성 라이브러리는 `python -c "import CoolProp"` 로 확인한다. 없는 도구는 설치하기 전에 사용자 동의를 받는다.
 
-완료 기준: 레이어 상태 한 줄 — `drawio: 설치됨 | SVG 대체`, `물성: CoolProp x.y | 미확인`.
+완료 기준: 레이어 상태 한 줄 — `drawio: 설치됨 | SVG 대체`, `물성: CoolProp x.y | 미확인`, `diagram-design: 설치됨`.
 
 ## 1. 가정 장부
 
@@ -77,7 +93,6 @@ FAIL 이면 원인 스트림을 찾아 `hmb.json` 을 고치고 처음부터 다
 - 기반 레이어 구조 검사: `python ../drawio-skill/scripts/validate.py <dir>/hmb.drawio --score`. error 는 고치고, 겹침 같은 warning 은 노드의 `x`, `y` 를 고쳐 재생성한다.
 - 기반 레이어 "Export invariants" 대로 내보낸다: 눈 검사용 PNG 는 `-e` 없이, 최종 PDF/SVG 는 `-e` 로. 눈 검사는 두 번까지.
 - 숫자를 바꿀 일은 `hmb.json` → 재생성으로만 한다. `.drawio` 를 draw.io 에서 고쳤으면 그 수정은 다음 재생성 때 사라진다.
-
 - 성과품 다이어그램: `python scripts/hmb_html.py <hmb.json> --out <dir>` → `hmb.html` (공정 흐름도 + 에너지 Sankey + 스트림 표, diagram-design 기본 스킨). 그다음 `python ../diagram-design/scripts/self_check.py <dir>/hmb.html`. 모양 규칙(4px 격자·직교 꺾임·라벨 마스크·강조 2개 이하)은 `scripts/dd.py` 가 지키고, 숫자는 hmb.json 에서만 온다.
 
 완료 기준: validate error 0, self_check OK, 산출물 목록 (`hmb.json`, `hmb.drawio`, `hmb.svg`, `hmb.html`, 내보낸 파일, `check.txt`, `assumptions.md`).

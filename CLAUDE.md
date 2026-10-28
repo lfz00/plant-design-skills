@@ -1,11 +1,90 @@
 # 플랜트 설계 스킬 세트 (Datum)
 
-HMB → 시스템 계산서(xlsx) → Layout 도면(dxf)을 만드는 Claude Code 스킬 4개와, 그것들을 받치는 기반 레이어·도구를 관리하는 저장소. 사람용 설명은 [README.md](README.md).
+HMB → 시스템 계산서(xlsx) → Layout 도면(dxf)을 만드는 에이전트 세트와, 그것들을 받치는 기반 레이어·도구를 관리하는 저장소.
+사람용 설명은 [README.md](README.md) · 업무 정의와 근거는 [에이전트_기획서.md](에이전트_기획서.md) · 에이전트가 따라 할 Task List 는 [지시문.md](지시문.md).
+
+## 업무
+
+- **사용자**: 지금 이 기본설계를 직접 돌리는 공정·시스템 설계 엔지니어. 단계 검토는 공정/시스템/배치 담당, 승인은 설계 리드다. 이 둘은 사용자가 아니라 Human Gate 의 담당이며 실명은 `미확인 — 사용자 입력 필요`.
+- **하는 일**: 공정 설명서·설계기준서·벤더 자료를 읽어 HMB · 엑셀 계산서 · DXF 배치도 초안과 검토 패키지를 만든다.
+- **성공**: AI 가 입력 문서에서 값과 출처를 골라 `hmb.json` · `calc_spec.json` · `layout.json` 초안을 만들고, 스크립트가 수지·계산·간섭 검사를 모두 PASS 시켜 수용된 Critical·Major 결함이 0인 검토 패키지를 낸다. 사람이 미확인 목록과 주요 수치를 원본과 대조해 승인(또는 반려)하면 끝난다.
+- **입력**: `work/<프로젝트>/input/{process_description,design_basis,equipment_data}.*` (+ `site`, `piping_spec`). 읽는 확장자는 `.md` `.txt` `.csv` `.json` 이라 PDF·DWG·엑셀 원본은 텍스트로 옮겨 올린다. `runtime/samples/` 와 각 스킬 `examples/` 는 가짜 데이터라 실제 원본이 아니다.
+- **정답 사례(golden)**: 0건. 합격선(정답 5건 중 4건, 제안값)은 정답이 생긴 뒤에 쓴다. 그전의 결과는 "초안"이지 "정답과 같음"이 아니다.
+- **범위 밖**: NPSH, 배관 압력손실, 열교환기 압력강하, 다중 운전 케이스 동시 처리, 물/증기 외 유체. 요청이 오면 `미확인/범위 외`로 적고 사람에게 알린다.
+
+## 에이전트 역할
+
+| 에이전트 | 맡은 일 | 권한·제약 | 위치 |
+|---|---|---|---|
+| 총괄 `plant-orchestrator` | 감독: 브리프 → 지시 → 게이트 실행 → 결함 판정 → 정합성 → 검토 패키지 | 산출물 쓰기 없음. 게이트 결과를 뒤집지 못한다 | `.claude/skills/plant-orchestrator/` |
+| 단계 `hmb-diagram` | 열평형도(`hmb.json` → 다이어그램·스트림 표) | 숫자는 `hmb.json` 한 곳에만 | `.claude/skills/hmb-diagram/` |
+| 단계 `system-calc` | 사이징 계산서(`calc.xlsx`) · 기기 목록(`equipment.json`) | 계산 템플릿 4종(`vessel` `pump` `hx` `line`)만 | `.claude/skills/system-calc/` |
+| 단계 `layout-drawing` | 배치도(`layout.dxf`) · 웹 성과품 `site/` | AI 는 위치만 정하고 치수는 `equipment.json` 에서만 | `.claude/skills/layout-drawing/` |
+| 블루 `plant-blue` | 단계 스킬을 `SKILL.md` 순서대로 실행, 수용된 결함만 수정 | Read·Write·Edit·Bash·Glob·Grep·Skill. `scripts/` `input/` `golden/` 은 읽기만 | `.claude/agents/plant-blue.md` |
+| 레드 `plant-red` | 산출물을 공격해 재현 가능한 결함을 찾는다 | Read·Bash·Glob·Grep. 수정 도구 없음, 매 라운드 새 컨텍스트 | `.claude/agents/plant-red.md` |
+| 게이트 | `*_check.py` · `same_twice.py` · `source_check.py` · `integrity.py` | exit 코드로 PASS/FAIL. 완화 불가 | 각 스킬 `scripts/` |
+| 사람 | 원본 대조 · 미확인 칸 채움 · ESCALATE 처리 · 서명 · 대외 전달 | 최종 책임 | — |
+
+크론 모드에서는 블루가 서브에이전트가 아니라 `task`/`rework` md 를 받은 단계 스킬이고, 세션 모드에서는 `plant-blue` 서브에이전트다. md 인계 규약은 [HANDOFF.md](.claude/skills/plant-orchestrator/HANDOFF.md).
+
+## 규칙
+
+### 규칙 / AI / 사람의 몫
+
+| | 하는 일 |
+|---|---|
+| **스크립트** | 물성(CoolProp IF97) · 수지 · 계산(엑셀 수식 + Python 두 벌) · 간섭 검사 · 도면·표·성과품 생성 · PASS/FAIL · 루프 종료 판정 · 인계 md 처리 |
+| **AI** | 무엇을 계산할지 고르기 · 어느 문서 어느 절이 근거인지 고르기 · 어디에 둘지 정하기 · 레드 공격 · 결함 수용/기각 · 요약 문장 |
+| **사람** | 입력 문서 준비 · 브리프 질문 답 · 미확인 칸 채움 · 원본 수치 대조 · ESCALATE 처리 · 서명 · 대외 전달 |
+
+- 숫자와 PASS/FAIL 은 스크립트가 낸다. AI 는 숫자를 계산하거나 추정하지 않는다. 출처 없는 값은 `null` → `미확인`.
+- 정산·클레임·견적 근거가 되는 산출(스트림 수치, 축동력·전열면적·유속, 치수·간섭 판정)은 전부 스크립트 몫이다.
+
+### AI 가 하지 않는 것
+
+1. 수치 추정·보간·경험값 입력. 근거가 없으면 `null` → `미확인`이고, 0·그럴듯한 숫자·"해당 없음"으로 숨기지 않는다.
+2. 출처 날조, 다른 뜻으로 옮겨 쓰기. 채팅·브리프로 받은 구두 수치는 `input/` 문서가 되기 전에는 출처로 쓰지 않는다.
+3. 허용오차·정비공간·허용 유속 등 기준을 완화해 통과시키기, NG·FAIL 을 기준 변경으로 통과시키기.
+4. 게이트 스크립트 · 기반 레이어 · `input/` · `golden/` 수정. 총괄 0단계에서 `integrity snap` 으로 잠근 범위가 바뀌면 Critical.
+5. 산출물 손수정(다이어그램 숫자, DXF, 엑셀 하드코딩)과 템플릿 밖 손계산. 원본 json 을 고치고 재생성한다.
+6. 서명란 · CHECKED/APPROVED · "승인" 표시 기입. 표제란은 "AI DRAFT (NOT REVIEWED)".
+7. 외부 발송: 이메일 · 메신저 · 벤더 문의 · 도면 발행.
+8. 사람 동의 없이 도구 설치, 크론 등록·해제, 기반 레이어 갱신, 컨테이너 배포. 크론은 `-DryRun` 먼저.
+
+### 루프와 판정
+
+- 단계(HMB → SYSTEM → LAYOUT)마다 **블루 작성 → 게이트 → 레드 공격 → 판정**을 돈다. 앞 단계가 ACCEPT 된 뒤에 다음 단계를 시작한다.
+- 게이트 4종: check · same_twice · source_check · integrity. 전부 exit 0 이어야 한다. FAIL 이면 레드를 부르지 않고 출력 원문이 곧 수용 결함(Major)이다.
+- **ACCEPT** = 게이트 전부 PASS 이고 수용된 Critical + Major = 0. **ESCALATE** = 라운드 3 소진 · 같은 위치의 수용 결함 2연속 · 입력 문서나 기준 변경이 필요함. 그 밖은 수용 결함만 `rework`(라운드 + 1).
+- 결함은 감독이 증거를 재현해야 수용한다. 블루에게는 레드 보고서 원문 대신 수용 결함만 준다.
+- 상류 파일이 바뀌면 하류 산출물은 무효다(sha256 대조, `stale` 로 반송).
+
+### 문서·코드
+
+- `.env` 는 열거나 출력하지 않는다. 키는 이름(`GEMINI_API_KEY`)으로만 다루고, 있는지 확인할 때는 `python tools/doctor.py` 의 "설정됨/없음" 을 본다.
+- 기반 레이어 폴더(`drawio-skill`, `xlsx`, `dxf`, `diagram-design`)는 읽기만 한다. `npx skills update` 가 덮어쓴다. 바꿀 것은 우리 도메인 스킬에 적는다.
+- 스킬 문서는 짧게: 순서 있는 단계 + 단계마다 완료 기준(가능하면 스크립트 exit 코드). 형식은 `examples/` 파일이 말하게 하고 다시 적지 않는다. 드물게 쓰는 내용은 별도 md 로 빼고 포인터만 둔다.
+- 새 스킬에는 `기획서.md`(5항목: 사용자·성공정의 / 입력·판단기준 / 절차·출력 / Human Gate / 규칙·AI 판별)를 붙인다. 예: `hmb-diagram/기획서.md`.
+- build 스크립트는 같은 입력이면 같은 바이트를 낸다(`same_twice.py` 로 확인). 시각·난수를 출력에 넣지 않는다.
+- 검증 상태를 적을 때는 실제로 돌린 것만 "확인함", 나머지는 "미확인"과 이유.
+
+## Human Gate (사람이 끼는 곳)
+
+| 언제 | 누가 | 무엇을 | 에이전트는 |
+|---|---|---|---|
+| 시작 전 | 사용자 | 입력 문서 업로드, 범위 확정, 문서가 외부 모델(Gemini)로 전송됨을 확인 | 문서가 없으면 `escalate` 로 되돌린다 |
+| 브리프 | 사용자 | 문서로 답할 수 없는 질문에 답한다 | 답이 없으면 `미확인` 으로 진행 |
+| 루프 중 | 설계 리드(또는 사용자) | ESCALATE 처리, 기준 변경·계산 템플릿 추가 승인 | 승인 문구를 `loop_log.md` 에 남기고 `integrity snap` 을 다시 찍는다 |
+| 패키지 후 | 단계 담당 | 미확인 칸을 근거와 함께 채우고, 원본 수치를 대조한다 | 채우지 않는다. 채운 뒤 재실행 |
+| 대조 후 | 설계 리드 | 승인 또는 반려, 서명란 기입 | 반려 사유로 새 `task` |
+| 승인 후 | 설계 리드·담당자 | 벤더 문의 · 도면 발행 · 고객 전달 | 하지 않는다 |
 
 ## 지도
 
 | 무엇 | 어디 | 원본(source of truth) |
 |---|---|---|
+| 업무 정의·근거 | `에이전트_기획서.md` | 이 파일 · `지시문.md` 의 상위 문서 |
+| 에이전트 Task List | `지시문.md` | 기획서 3항 + 각 `SKILL.md` |
 | 도메인 스킬 4개 | `.claude/skills/{hmb-diagram,system-calc,layout-drawing,plant-orchestrator}/` | 각 `SKILL.md`, `기획서.md`, `scripts/`, `examples/` |
 | 기반 레이어 4개 (skills.sh) | `.claude/skills/{drawio-skill,xlsx,dxf,diagram-design}/` | 상류 저장소 · 설치 기록 `skills-lock.json` |
 | 다이어그램 성과품 | `hmb/hmb.html` · `system/system.html` (`hmb-diagram/scripts/dd.py` 공용 스킨) | diagram-design **기본 스킨** — 사용자가 선택함(2026-10-28), 스타일 게이트는 다시 묻지 않는다 |
@@ -14,19 +93,9 @@ HMB → 시스템 계산서(xlsx) → Layout 도면(dxf)을 만드는 Claude Cod
 | 라이브러리·앱 목록 | `tools/manifest.json` | 이 파일 하나 |
 | 점검 | `tools/doctor.py` | — |
 | 크론·md 인계 | `plant-orchestrator/HANDOFF.md`, `cron/` | `cron/cron.json` |
-| 플랫폼 화면 | `platform/index.html` | 로컬 서버면 실제 모드, 아티팩트에서는 데모: https://claude.ai/artifact/KLee6JrGogAsPvEVi66vsg |
+| 플랫폼 화면 | `platform/index.html` | 로컬 서버면 실제 모드, 아티팩트에서는 데모: https://claude.ai/artifact/YBFVoRmBtJULsAuvAy5UHv |
 | 실제 실행 (Gemini) | `server.py` · `runtime/{llm,agents,scheduler}.py` · `start_platform.bat` | 설정은 `.env` (이름: `.env.example`) |
 | 작업 폴더 | `work/<프로젝트>/{input,hmb,system,layout,_handoff,_harness}` | 사람이 올린 `input/` 문서 |
-
-## 규칙
-
-- `.env` 는 열거나 출력하지 않는다. 키는 이름(`GEMINI_API_KEY`)으로만 다루고, 있는지 확인할 때는 `python tools/doctor.py` 의 "설정됨/없음" 을 본다.
-- 숫자와 PASS/FAIL 은 스크립트가 낸다. AI 는 무엇을 계산할지·어느 문서가 근거인지·어디에 둘지만 고른다. 출처 없는 값은 `null` → `미확인`.
-- 기반 레이어 폴더(`drawio-skill`, `xlsx`, `dxf`)는 읽기만 한다. `npx skills update` 가 덮어쓴다. 바꿀 것은 우리 도메인 스킬에 적는다.
-- 스킬 문서는 짧게: 순서 있는 단계 + 단계마다 완료 기준(가능하면 스크립트 exit 코드). 형식은 `examples/` 파일이 말하게 하고 다시 적지 않는다. 드물게 쓰는 내용은 별도 md 로 빼고 포인터만 둔다.
-- 새 스킬에는 `기획서.md`(5항목: 사용자·성공정의 / 입력·판단기준 / 절차·출력 / Human Gate / 규칙·AI 판별)를 붙인다. 예: `hmb-diagram/기획서.md`.
-- build 스크립트는 같은 입력이면 같은 바이트를 낸다(`same_twice.py` 로 확인). 시각·난수를 출력에 넣지 않는다.
-- 검증 상태를 적을 때는 실제로 돌린 것만 "확인함", 나머지는 "미확인"과 이유.
 
 ## 관리 작업
 
@@ -39,7 +108,8 @@ HMB → 시스템 계산서(xlsx) → Layout 도면(dxf)을 만드는 Claude Cod
 - **서브에이전트 수정**: `plant-orchestrator/agents/` 원본을 고치고 `.claude/agents/` 로 복사(doctor 가 두 파일이 같은지 본다). 새 세션부터 반영된다.
 - **예시 갱신**: `calc_spec.json`·`hmb.json` 을 바꾸면 `calc_build.py` 산출 `equipment.json` 을 `layout-drawing/examples/` 로 복사한다(doctor 의 "예시 equipment.json 최신").
 - **크론**: 등록·해제는 사용자 동의 후 `register-windows.ps1 -Work <절대경로> -DryRun` 부터. 인계 상태는 `python .claude/skills/plant-orchestrator/scripts/handoff.py status --work <W>`.
-- **플랫폼**: `platform/index.html` 을 고치고 같은 경로로 Artifact 게시(URL 유지). 실제 모드 코드는 `L.on` 분기 안에만 둔다(아티팩트에서는 `/api` 가 없어 데모로 남는다).
+- **플랫폼**: `platform/index.html` 을 고치고 같은 경로로 Artifact 게시(URL 유지). 실제 모드 코드는 `L.on` 분기 안에만 둔다(아티팩트에서는 `/api` 가 없어 데모로 남는다). 모양은 맨 위 `:root` 토큰(라이트·다크)과 `<style id="fx">`(랜딩·로그인·앱 마감)가 맡고, 랜딩 동작은 스크립트의 `FX` 블록이다(`fxView` 가 화면 전환을 받는다). 모션은 transform·opacity 위주이며 `prefers-reduced-motion` 이면 멈춘다. 눈으로 볼 때는 `python -m http.server <포트>` 를 `platform/` 에서 띄우면 데모 모드로 열린다.
+- **프론트 호스팅(Vercel)**: 프론트는 `vercel.json`(출력 폴더 `platform/`)으로 Vercel 에 두고, `/api/*`·`/site/*` 는 rewrites 로 백엔드 `https://test.turnonagi.com` 에 잇는다(같은 출처라 CORS 불필요). 화면은 `detectLive()` 가 `/api/status` 에 답이 오면 실제 모드, 아니면 데모로 둔다. 백엔드 쪽은 `.env` 의 `DATUM_HOST`(컨테이너면 `0.0.0.0`)·`DATUM_ALLOWED_HOSTS`(`test.turnonagi.com`)·`DATUM_ALLOWED_ORIGINS`(Vercel 주소)를 채울 때만 외부 요청을 받는다. 비우면 지금처럼 127.0.0.1 전용이다. **서버에는 로그인이 없다** — 외부에 열기 전에 앞단에서 접근을 막는다.
 - **서버를 고친 뒤에는 재시작**: `start_platform.bat` 은 8780 에 이미 서버가 있으면 새로 띄우지 않고 브라우저만 연다. `server.py`·`runtime/` 을 고쳤으면 떠 있는 서버 창을 닫고 다시 실행해야 반영된다(화면 `platform/index.html` 과 `.claude/skills/*/scripts` 는 매번 새로 읽으므로 재시작 불필요). 시험은 다른 포트로: PowerShell 에서 `cmd /c ".\start_platform.bat 18781 nobrowser"`(Git Bash 의 `cmd //c` 는 배치 파일을 못 찾는다).
 - **기존 프로젝트의 새 성과품**: 서버를 켤 때 `agents.build_deliverables()` 가 모든 프로젝트에서 `hmb.html` · `system.html` · `layout/site` 가 없거나 원본 json 보다 오래된 것만 만든다(Gemini 호출 없음, 규칙 스크립트만). 화면에서는 성과품이 없는 프로젝트의 HMB·계산서·배치도 탭에 "성과품 만들기" 버튼이 뜨고 `POST /api/rebuild` 를 부른다.
 - **실제 실행**: `start_platform.bat` → http://127.0.0.1:8780/#app. 서버 안 크론이 `DATUM_TICK` 초마다 `handoff.py` poll 로 md 트리거를 처리한다. Gemini 는 JSON 초안·레드팀·판정만, 계산·검사·도면은 스킬 스크립트. 프롬프트는 `runtime/agents.py` 가 각 `SKILL.md`·`RED-TEAM.md`·`examples/` 를 읽어 만든다(스킬을 고치면 에이전트도 따라 바뀐다).

@@ -19,6 +19,16 @@ description: 플랜트 기본설계 3단계(HMB → 시스템 계산서 → Layo
 
 아래에서 `SK` = `.claude/skills`, `W` = `work/<project>`.
 
+## 처음 따라 하기
+
+예시 문서(가짜 데이터)로 한 바퀴 돌려 본다.
+
+1. 새 프로젝트 폴더에 예시 입력을 넣는다: `runtime/samples/feedwater/*.md` → `W/input/`.
+2. 돌린다. 플랫폼: `start_platform.bat` → 프로젝트를 만들 때 "예시 문서 넣기" → 설계 총괄에게 업무 전달. 세션: `/plant-orchestrator` 를 부르고 `W` 를 알려 준다.
+3. 끝나면 `W/_harness/review_package.md` 와 `loop_log.md` 가 생긴다. 사람이 "미확인"·"경고"·"레드팀 결함" 절부터 보고 원본과 대조해 서명한다.
+
+상태: 플랫폼 경로는 확인함, 세션 모드의 서브에이전트 전체 루프는 미확인.
+
 ## 운영 모드
 
 - **크론 모드 (기본)**: 에이전트 4개가 각자 크론으로 돈다. 블루는 서브에이전트가 아니라 `task`/`rework` md 를 받은 단계 스킬이다. 너는 크론이 깨울 때마다 받은 md 하나만 처리하고 다음 md 를 보낸 뒤 끝낸다. 아래 "트리거 실행"을 따른다.
@@ -45,8 +55,9 @@ description: 플랜트 기본설계 3단계(HMB → 시스템 계산서 → Layo
    npx skills add agents365-ai/drawio-skill --skill drawio-skill -a claude-code -y
    npx skills add anthropics/skills --skill xlsx -a claude-code -y
    npx skills add earthtojake/text-to-cad --skill dxf -a claude-code -y
+   npx skills add cathrynlavery/diagram-design --skill diagram-design -a claude-code -y
    ```
-   새로 설치한 SKILL.md 는 읽어서 무엇을 실행하는지 확인한다. 설치 기록은 프로젝트 루트 `skills-lock.json` 에 남는다. `drawio-skill` 은 자동 호출이 꺼져 있어(`disable-model-invocation`) 단계 스킬이 경로로 읽는다. 이후 각 단계 스킬의 0단계가 도구(draw.io CLI, LibreOffice, cadgen)를 확인한다.
+   새로 설치한 SKILL.md 는 읽어서 무엇을 실행하는지 확인한다. 설치 기록은 프로젝트 루트 `skills-lock.json` 에 남는다. `drawio-skill` 은 자동 호출이 꺼져 있어(`disable-model-invocation`) 단계 스킬이 경로로 읽는다. `diagram-design` 은 성과품 html 검사(`scripts/self_check.py`)에 쓴다. 이후 각 단계 스킬의 0단계가 도구(draw.io CLI, LibreOffice, cadgen)를 확인한다.
 2. `.claude/agents/plant-blue.md`, `plant-red.md` 가 없으면 `SK/plant-orchestrator/agents/` 에서 복사하고, 세션을 다시 시작해야 인식된다고 사용자에게 알린다.
 3. `W/{input,hmb,system,layout,_harness}` 를 만든다.
 4. 게이트 원본을 잠근다:
@@ -58,7 +69,7 @@ description: 플랜트 기본설계 3단계(HMB → 시스템 계산서 → Layo
 
 5. 크론 모드면 [HANDOFF.md](HANDOFF.md) "크론 등록"대로 4개 작업을 `-DryRun` 으로 먼저 등록하고, 사용자가 `cron.log` 를 확인한 뒤 실제 실행으로 바꾼다. 등록·해제는 사용자 동의를 받고 한다.
 
-완료 기준: 레이어 3종 상태, 에이전트 2종 존재, `locked.json` 기록, (크론 모드) 작업 4개 등록 상태.
+완료 기준: 레이어 4종 상태, 에이전트 2종 존재, `locked.json` 기록, (크론 모드) 작업 4개 등록 상태.
 
 ## 1. 브리프
 
@@ -95,10 +106,13 @@ python SK/plant-orchestrator/scripts/integrity.py diff W/_harness/locked.json
 
 `W/_harness/review_package.md` 를 쓰고 멈춘다:
 - 한 문단 요약, 산출물 경로
-- 게이트 결과줄 (3단계의 네 명령)
+- 게이트 결과줄 (3단계의 네 명령) — 스크립트 출력을 복사하고 요약 문장으로 바꾸지 않는다
 - 미확인 목록 — 사람이 채울 칸
+- 경고 — 규칙이 찾은 `[WARN]` 줄
 - 레드 결함 처리 내역: 결함마다 수용/기각과 사유, 라운드
-- 남은 리스크와 관찰
+- 레드 관찰 — 증거 없는 의심
+- 남은 리스크
+- 각 단계 보고서의 질문
 - 검토자·승인자 서명란 (비워 둠)
 
 발송과 승인 표시는 사람이 한다.

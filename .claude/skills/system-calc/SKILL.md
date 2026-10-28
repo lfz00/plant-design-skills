@@ -16,6 +16,18 @@ AI는 무엇을 계산할지와 설계 파라미터를 고른다. 계산은 스�
 
 기획 의도와 규칙/AI 구분: [기획서.md](기획서.md)
 
+## 처음 따라 하기
+
+예시 `calc_spec.json` 과 예시 HMB 로 생성 → 재계산 → 검사를 한 번 돌려 본다. 이 폴더(`.claude/skills/system-calc/`)에서 실행하고, 출력은 임시 폴더에 둔다.
+
+```bash
+python scripts/calc_build.py examples/calc_spec.json ../hmb-diagram/examples/hmb.json --out <임시폴더>   # calc.xlsx · equipment.json
+python scripts/recalc_lo.py <임시폴더>/calc.xlsx                                                         # "status": "success"
+python scripts/calc_check.py examples/calc_spec.json ../hmb-diagram/examples/hmb.json <임시폴더>          # 결과: PASS  (FAIL 0, WARN 0, 미확인 0)
+```
+
+PASS 면 준비 끝이다. 내 프로젝트는 아래 0~4단계를 따른다. (macOS/Linux 의 재계산은 3단계 참고)
+
 ## 트리거 실행 (크론)
 
 크론이 `_handoff/` 의 md 트리거로 깨웠을 때만 해당한다. 규약: [../plant-orchestrator/HANDOFF.md](../plant-orchestrator/HANDOFF.md)
@@ -36,6 +48,7 @@ AI는 무엇을 계산할지와 설계 파라미터를 고른다. 계산은 스�
    ```
 2. `../xlsx/SKILL.md` 를 읽는다. 쓰는 곳은 재계산(`scripts/recalc.py`, LibreOffice 필요), 함수 호환성, 서식 관례(Arial, 입력 파란 글씨)다. 시트는 `calc_build.py` 가 만들므로 직접 openpyxl 로 셀을 쓰지 않는다.
 3. `python -c "import openpyxl"` 와 `soffice --version` 확인. 없으면 사용자 동의 후 설치.
+4. 3단계의 `system_html.py` 검사에 쓰는 `../diagram-design/scripts/self_check.py` 는 diagram-design 레이어에 있다. 없으면 설치법은 [../hmb-diagram/SKILL.md](../hmb-diagram/SKILL.md) 0단계.
 
 완료 기준: 레이어 상태 한 줄 — `xlsx: 설치됨, 재계산 가능 | 재계산 미확인(LibreOffice 없음)`.
 

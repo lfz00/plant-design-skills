@@ -17,6 +17,17 @@ AI는 어디에 둘지만 정한다. 치수는 equipment.json 에서, 간섭 판
 
 기획 의도와 규칙/AI 구분: [기획서.md](기획서.md)
 
+## 처음 따라 하기
+
+예시 `layout.json` 으로 생성 → 검사를 한 번 돌려 본다. 이 폴더(`.claude/skills/layout-drawing/`)에서 실행하고, 출력은 임시 폴더에 둔다.
+
+```bash
+python scripts/layout_build.py examples/layout.json --out <임시폴더>                 # layout.dxf · layout.svg
+python scripts/layout_check.py examples/layout.json --dxf <임시폴더>/layout.dxf      # 결과: PASS  (FAIL 0, WARN 0, 미확인 0)
+```
+
+PASS 면 준비 끝이다. 내 프로젝트는 아래 0~6단계를 따른다.
+
 ## 트리거 실행 (크론)
 
 크론이 `_handoff/` 의 md 트리거로 깨웠을 때만 해당한다. 규약: [../plant-orchestrator/HANDOFF.md](../plant-orchestrator/HANDOFF.md)
@@ -38,6 +49,7 @@ AI는 어디에 둘지만 정한다. 치수는 equipment.json 에서, 간섭 판
 2. `../dxf/SKILL.md` 를 읽는다. 그 스킬은 CAM 절단용 도면(build123d `@model` → `cadgen export`)이 본업이다. 이 스킬에서 쓰는 곳은 `validate_dxf_file`, `cadgen snapshot`, `cadgen viewer` 뿐이고, "The contract" 절(build123d 모델, TEXT 금지, CUT 레이어)은 적용하지 않는다. 배치도는 `layout_build.py` 가 만든다.
 3. cadgen 0.8.1 이 필요하다. 없으면 사용자 동의를 받고 샌드박스 밖에서 한 번 설치한다: `uvx --no-config --managed-python --python 3.13 --from cadgen==0.8.1 cadgen doctor` (uv 필요).
 4. cadgen 이 없으면 대체 경로: 별도 가상환경의 `ezdxf` 로 `ezdxf.recover.readfile()` 감사만 한다. 둘 다 없으면 SVG 미리보기로 진행하고 "DXF 외부 검증 미확인"을 남긴다.
+5. 5단계의 `../diagram-design/scripts/self_check.py` 는 diagram-design 레이어에 있다. 없으면 설치법은 [../hmb-diagram/SKILL.md](../hmb-diagram/SKILL.md) 0단계.
 
 완료 기준: 레이어 상태 한 줄 — `dxf: cadgen | ezdxf 감사 | 미확인`.
 
