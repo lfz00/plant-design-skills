@@ -177,7 +177,8 @@
       "runtime/agents.py",
       "runtime/scheduler.py",
       "runtime/samples/feedwater/design_basis.md",
-      "vercel.json"
+      "vercel.json",
+      "netlify.toml"
     ],
     "env": {
       "GEMINI_API_KEY": "required",

@@ -1,0 +1,16 @@
+# Netlify 배포 설정. vercel.json 과 같은 구성이다: platform/ 만 내보내고 /api/*·/site/* 를 백엔드로 잇는다.
+# status = 200 이면 주소는 그대로 두고 Netlify 가 대신 받아 전달한다(프록시). 화면은 같은 출처의 /api/status 로 백엔드를 확인한다.
+[build]
+  publish = "platform"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://test.turnonagi.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/site/*"
+  to = "https://test.turnonagi.com/site/:splat"
+  status = 200
+  force = true
