@@ -176,13 +176,17 @@
       "runtime/llm.py",
       "runtime/agents.py",
       "runtime/scheduler.py",
-      "runtime/samples/feedwater/design_basis.md"
+      "runtime/samples/feedwater/design_basis.md",
+      "vercel.json"
     ],
     "env": {
       "GEMINI_API_KEY": "required",
       "GEMINI_MODEL": "optional",
       "DATUM_PORT": "optional",
-      "DATUM_TICK": "optional"
+      "DATUM_TICK": "optional",
+      "DATUM_HOST": "optional",
+      "DATUM_ALLOWED_HOSTS": "optional",
+      "DATUM_ALLOWED_ORIGINS": "optional"
     },
     "url": "http://127.0.0.1:8780/#app"
   }

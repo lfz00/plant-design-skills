@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": null,
+  "outputDirectory": "platform",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://test.turnonagi.com/api/:path*" },
+    { "source": "/site/:path*", "destination": "https://test.turnonagi.com/site/:path*" }
+  ]
+}

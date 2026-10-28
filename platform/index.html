@@ -1401,9 +1401,10 @@ input: input/design_basis.md 9c0e44b1a2f3…
     setInterval(() => { if (!document.hidden && !views.app.hidden) liveRefresh(false); }, 3000);
   }
   async function detectLive() {
-    if (!/^https?:$/.test(location.protocol) || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return false;
+    if (!/^https?:$/.test(location.protocol)) return false;
+    const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname); // 호스팅(Vercel)이면 vercel.json 이 /api 를 백엔드로 잇는다. 답이 없으면 데모로 남는다
     try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 1500);
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), local ? 1500 : 5000);
       const j = await fetch("/api/status", { signal: ctl.signal }).then((r) => r.json());
       return j.live === true;
     } catch { return false; }

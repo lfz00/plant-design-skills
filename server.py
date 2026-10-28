@@ -3,6 +3,9 @@
 실행: start_platform.bat  또는  python server.py
 설정: .env 의 이름으로만 읽는다 — GEMINI_API_KEY (필수), GEMINI_MODEL (선택), DATUM_PORT (기본 8780), DATUM_TICK (크론 주기 초, 기본 10)
       키 값은 화면·로그·API 응답 어디에도 내보내지 않는다(있음/없음만).
+외부 공개(선택): 기본은 127.0.0.1 전용이다. 프론트를 Vercel 에 두고 이 서버를 test.turnonagi.com 같은 주소로 열 때만 쓴다 —
+      DATUM_HOST (바인딩 주소, 컨테이너·역프록시 뒤에서는 0.0.0.0) · DATUM_ALLOWED_HOSTS (허용할 Host, 쉼표) · DATUM_ALLOWED_ORIGINS (허용할 Origin 전체 주소, 쉼표).
+      이 서버에는 로그인이 없다. 외부에 열면 앞단(역프록시·접근 제어)에서 막아야 한다.
 작업 폴더: work/<프로젝트>/  input/ · hmb/ · system/ · layout/ · _handoff/(md 트리거) · _harness/
 """
 import json, os, re, shutil, sys, threading, urllib.parse
@@ -13,7 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WORK = Path(os.environ.get("DATUM_WORK") or ROOT / "work")  # 시험할 때만 다른 폴더로 바꾼다
 TRASH = ".trash"  # 삭제한 프로젝트는 work/.trash/<이름>-<시각> 로 옮긴다(되살릴 수 있게)
-HOST = "127.0.0.1"
 NAME_RE = re.compile(r"^[0-9A-Za-z가-힣_\-]{1,40}$")
 DOC_EXT = {".md", ".txt", ".csv", ".json"}
 MAX_UPLOAD = 2 * 1024 * 1024
@@ -37,6 +39,16 @@ def load_env(path):
 
 load_env(ROOT / ".env")
 PORT = int(os.environ.get("DATUM_PORT", "8780"))
+
+
+def csv_env(name):
+    return {v.strip().rstrip("/").lower() for v in os.environ.get(name, "").split(",") if v.strip()}
+
+
+HOST = os.environ.get("DATUM_HOST") or "127.0.0.1"  # 빈 값이면 모든 네트워크에 열리므로 or 로 막는다
+EXTRA_HOSTS, EXTRA_ORIGINS = csv_env("DATUM_ALLOWED_HOSTS"), csv_env("DATUM_ALLOWED_ORIGINS")
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"} | EXTRA_HOSTS
+ALLOWED_ORIGINS = {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"} | EXTRA_ORIGINS
 from runtime import agents, llm  # noqa: E402  (.env 를 읽은 뒤 불러온다)
 from runtime.scheduler import Scheduler  # noqa: E402
 
@@ -142,9 +154,9 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _ok_host(self):
-        host = (self.headers.get("Host") or "").split(":")[0]
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
         origin = self.headers.get("Origin")
-        return host in ("127.0.0.1", "localhost") and (origin is None or origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"))
+        return host in ALLOWED_HOSTS and (origin is None or origin.rstrip("/").lower() in ALLOWED_ORIGINS)
 
     def _send(self, code, body, ctype, extra=None):
         self.send_response(code)
@@ -274,6 +286,9 @@ def main():
     print(f"Datum 플랫폼 서버: http://{HOST}:{PORT}  (종료: Ctrl+C)")
     print(f"  Gemini  GEMINI_API_KEY {'있음' if st['hasKey'] else '없음'} · {st['message']}" + (f" · 모델 {st['model']}" if st.get("model") else ""))
     print(f"  크론    {SCHED.tick}초마다 · 작업 폴더 {WORK}")
+    if EXTRA_HOSTS or EXTRA_ORIGINS:
+        print(f"  외부    허용 Host {', '.join(sorted(EXTRA_HOSTS)) or '없음'} · 허용 Origin {', '.join(sorted(EXTRA_ORIGINS)) or '없음'}")
+        print("  [주의]  이 서버에는 로그인이 없다. 앞단에서 접근을 막지 않으면 누구나 GEMINI_API_KEY 로 에이전트를 돌릴 수 있다.")
     for p in sorted(WORK.glob("*")):  # 성과품 기능이 생기기 전에 끝난 프로젝트도 켤 때 채운다 (없거나 원본보다 오래된 것만)
         if p.is_dir() and (p / "_handoff").is_dir():
             try:
