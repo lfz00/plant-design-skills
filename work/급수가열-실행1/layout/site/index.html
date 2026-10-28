@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>급수가열 계통 기기 배치도</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#f5f5f5; --paper2:#ececec; --ink:#2d3142; --muted:#4f5d75; --soft:#5a6580; --rule:rgba(45,49,66,.12); --rule2:#bfc0c0;
+  --accent:#bf4520; --tint:rgba(191,69,32,.08); --ok:#2f7448; --sans:'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --mono:'Geist Mono', ui-monospace, monospace; --serif:'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; }
+*{box-sizing:border-box;margin:0;padding:0} [hidden]{display:none!important} html,body{height:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:14px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:24px 28px 16px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:var(--mono);font-size:.66rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,2.2vw + .8rem,2.1rem);letter-spacing:-.02em;line-height:1.1}
+h2{font-family:var(--serif);font-weight:400;font-size:1.3rem;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 8px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--muted)}
+.chip.ok{color:var(--ok);border-color:rgba(47,116,72,.35)} .chip.bad{color:var(--accent);border-color:rgba(191,69,32,.4)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:calc(100vh - 110px)}
+.stage{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.bar .sep{width:1px;height:20px;background:var(--rule);margin:0 4px}
+button,label.tg{font:inherit;font-size:12.5px;border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:4px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+button:hover,label.tg:hover{border-color:var(--ink)} button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,label.tg:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+label.tg input{accent-color:var(--ink)} .kbd{font-family:var(--mono);font-size:10px;color:var(--soft)}
+.view{position:relative;flex:1;min-height:520px;background:var(--paper)}
+#plan{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none} #plan.drag{cursor:grabbing} #plan.measure{cursor:crosshair}
+#axo{position:absolute;inset:0;overflow:auto;padding:12px 20px} #axo svg{width:100%;height:auto;min-width:900px}
+.hud{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted);background:rgba(245,245,245,.92);border:1px solid var(--rule);border-radius:4px;padding:6px 10px;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--soft);background:rgba(245,245,245,.92);border:1px solid var(--rule);border-radius:4px;padding:6px 10px;pointer-events:none}
+aside.side{padding:18px 18px 28px;display:grid;gap:18px;align-content:start;overflow:auto}
+.sec h3{font-family:var(--mono);font-size:.62rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px} dl.kv dt{color:var(--muted)} dl.kv dd{font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.insp-empty{color:var(--soft);font-size:13px;line-height:1.6}
+.name{font-weight:600;font-size:16px} .src{font-family:var(--mono);font-size:11px;color:var(--soft);overflow-wrap:anywhere}
+.swatch{display:inline-block;width:16px;height:8px;margin-right:6px;vertical-align:middle}
+.lower{padding:28px;display:grid;gap:28px;border-top:1px solid var(--rule)}
+.tbl{overflow-x:auto;border-top:1px solid var(--ink)} table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 10px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top} td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} td.m{font-family:var(--mono);font-size:12px;color:var(--muted)}
+tr.sel td{background:var(--tint)} tbody tr{cursor:pointer}
+.checks{list-style:none;display:grid;gap:4px;font-family:var(--mono);font-size:12px} .checks .FAIL{color:var(--accent)} .checks .OK{color:var(--ok)} .checks .WARN,.checks .미확인{color:#8a5a00}
+.dl{display:flex;gap:8px;flex-wrap:wrap} .dl a{font-family:var(--mono);font-size:12px;color:var(--ink);text-decoration:none;border:1px solid var(--rule);background:#fff;border-radius:4px;padding:6px 10px} .dl a:hover{border-color:var(--ink)}
+footer{border-top:1px solid var(--rule);padding:14px 28px 28px;color:var(--muted);font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sign{font-family:var(--sans)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.stage{border-right:0}.view{min-height:460px}}
+@media print{.bar,.hud,.hint{display:none}.app{grid-template-columns:1fr}.view{min-height:0;height:640px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><p class="eyebrow">Equipment layout · interactive deliverable</p><h1>급수가열 계통 기기 배치도</h1></div>
+  <div class="chips"><span class="chip">DWG SP-001</span><span class="chip">REV A</span><span class="chip">부지 24 × 12 m</span><span class="chip">기기 3대</span><span class="chip ok">검사 PASS  (FAIL 0, WARN 0, 미확인 0)</span></div>
+</header>
+<div class="app">
+  <section class="stage">
+    <div class="bar" role="toolbar" aria-label="배치도 도구">
+      <button type="button" data-tab="plan" aria-pressed="true">평면</button><button type="button" data-tab="axo" aria-pressed="false">입체</button>
+      <span class="sep"></span>
+      <span class="plan-only" style="display:contents"><button type="button" id="b-fit" title="맞춤 (F)">맞춤 <span class="kbd">F</span></button><button type="button" id="b-in" aria-label="확대">＋</button><button type="button" id="b-out" aria-label="축소">－</button>
+      <button type="button" id="b-measure" aria-pressed="false" title="거리 측정 (M)">거리 측정 <span class="kbd">M</span></button></span>
+    </div>
+    <div class="view">
+      <svg id="plan" role="img" aria-label="기기 배치 평면도 (확대·이동 가능)"></svg>
+      <div id="axo" hidden><svg class="dd" viewBox="0 0 1000 728" style="min-width:1000px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layout-axo-title layout-axo-desc">
+<title id="layout-axo-title">급수가열 계통 입체 배치도</title>
+<desc id="layout-axo-desc">부지 24 × 12 m 위에 기기 3대를 높이와 함께 비스듬히 위에서 본 배치도입니다.</desc>
+<defs>
+<marker id="layout-axo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="layout-axo-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<g data-axo-plan data-origin="346.7 161.4">
+<g data-plate data-rect="0 0 24000 12000 0" data-z="0" data-t="8">
+<polygon points="40.0,314.8 653.3,621.4 653.3,629.4 40.0,322.8" fill="#ffffff" stroke-linejoin="round"/>
+<polygon points="40.0,314.8 653.3,621.4 653.3,629.4 40.0,322.8" fill="rgba(45,49,66,0.07)" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="653.3,621.4 960.0,468.1 960.0,476.1 653.3,629.4" fill="#ffffff" stroke-linejoin="round"/>
+<polygon points="653.3,621.4 960.0,468.1 960.0,476.1 653.3,629.4" fill="rgba(45,49,66,0.15)" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="346.7,161.4 960.0,468.1 653.3,621.4 40.0,314.8" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="167.8" y1="378.7" x2="474.4" y2="225.3" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="295.6" y1="442.6" x2="602.2" y2="289.2" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="423.3" y1="506.4" x2="730.0" y2="353.1" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="551.1" y1="570.3" x2="857.8" y2="417.0" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="167.8" y1="250.9" x2="781.1" y2="557.6" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="295.6" y1="187.0" x2="908.9" y2="493.7" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+</g>
+<polygon points="282.8,218.9 410.6,282.8 282.8,346.7 155.0,282.8" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="395.2,303.3 492.3,351.8 420.8,387.6 323.7,339.1" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="515.3,358.2 694.2,447.7 612.4,488.6 433.6,399.1" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="643.1,447.7 770.9,511.6 740.2,526.9 612.4,463.0" fill="rgba(191,69,32,0.06)" stroke="#bf4520" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<g data-box data-rect="2000 4500 5000 7500" data-z="0" data-h="3500" data-kind="building" data-name="T-101">
+<path d="M 282.8,193.4 L 228.6,193.4 L 228.6,282.8 A 54.2 27.1 0 0 0 282.8,309.9 L 282.8,220.5 Z" fill="#ffffff"/><path d="M 282.8,193.4 L 228.6,193.4 L 228.6,282.8 A 54.2 27.1 0 0 0 282.8,309.9 L 282.8,220.5 Z" fill="rgba(45,49,66,0.07)"/>
+<path d="M 282.8,193.4 L 337.0,193.4 L 337.0,282.8 A 54.2 27.1 0 0 1 282.8,309.9 L 282.8,220.5 Z" fill="#ffffff"/><path d="M 282.8,193.4 L 337.0,193.4 L 337.0,282.8 A 54.2 27.1 0 0 1 282.8,309.9 L 282.8,220.5 Z" fill="rgba(45,49,66,0.15)"/>
+<path data-role="silhouette" d="M 228.6,193.4 L 228.6,282.8 A 54.2 27.1 0 0 0 337.0,282.8 L 337.0,193.4" fill="none" stroke="#2d3142" stroke-width="1.2"/>
+<ellipse cx="282.8" cy="193.4" rx="54.2" ry="27.1" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+</g>
+<g data-box data-rect="7500 5600 9300 6400" data-z="0" data-h="1000" data-kind="building" data-name="P-101">
+<polygon points="374.8,313.5 420.8,336.5 420.8,362.1 374.8,339.1" fill="#ffffff" stroke-linejoin="round"/><polygon points="374.8,313.5 420.8,336.5 420.8,362.1 374.8,339.1" fill="rgba(45,49,66,0.07)" stroke-linejoin="round"/>
+<polygon points="420.8,336.5 441.2,326.3 441.2,351.8 420.8,362.1" fill="#ffffff" stroke-linejoin="round"/><polygon points="420.8,336.5 441.2,326.3 441.2,351.8 420.8,362.1" fill="rgba(45,49,66,0.15)" stroke-linejoin="round"/>
+<polygon points="395.2,303.3 441.2,326.3 420.8,336.5 374.8,313.5" fill="#ffffff" stroke-linejoin="round"/>
+<path data-role="silhouette" d="M 395.2,303.3 L 441.2,326.3 L 441.2,351.8 L 420.8,362.1 L 374.8,339.1 L 374.8,313.5 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="374.8,313.5 420.8,336.5 441.2,326.3" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+<line x1="420.8" y1="336.5" x2="420.8" y2="362.1" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+</g>
+<g data-box data-rect="12000 5400 17000 6600" data-z="0" data-h="1500" data-kind="building" data-name="E-101" data-focal>
+<polygon points="484.7,360.8 612.4,424.7 612.4,463.0 484.7,399.1" fill="#ffffff" stroke-linejoin="round"/><polygon points="484.7,360.8 612.4,424.7 612.4,463.0 484.7,399.1" fill="rgba(191,69,32,0.2)" stroke-linejoin="round"/>
+<polygon points="612.4,424.7 643.1,409.3 643.1,447.7 612.4,463.0" fill="#ffffff" stroke-linejoin="round"/><polygon points="612.4,424.7 643.1,409.3 643.1,447.7 612.4,463.0" fill="rgba(191,69,32,0.32)" stroke-linejoin="round"/>
+<polygon points="515.3,345.4 643.1,409.3 612.4,424.7 484.7,360.8" fill="#ffffff" stroke-linejoin="round"/><polygon points="515.3,345.4 643.1,409.3 612.4,424.7 484.7,360.8" fill="rgba(191,69,32,0.1)" stroke-linejoin="round"/>
+<path data-role="silhouette" d="M 515.3,345.4 L 643.1,409.3 L 643.1,447.7 L 612.4,463.0 L 484.7,399.1 L 484.7,360.8 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="484.7,360.8 612.4,424.7 643.1,409.3" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+<line x1="612.4" y1="424.7" x2="612.4" y2="463.0" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+</g>
+<g data-role="tag" data-name="급수 탱크" data-at="3500 6000 3500"><rect x="236.8" y="177.4" width="92" height="32" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="282.778" y="192.389" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 탱크</text><text x="282.778" y="203.389" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">T-101 · H 3.5 m</text></g>
+<g data-role="tag" data-name="급수 펌프" data-at="8400 6000 1000"><rect x="368.0" y="303.9" width="80" height="32" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="408" y="318.889" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 펌프</text><text x="408" y="329.889" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">P-101 · H 1 m</text></g>
+<g data-role="tag" data-name="급수 가열기" data-at="14500 6000 1500"><rect x="517.9" y="369.1" width="92" height="32" rx="2" fill="#f5f5f5" stroke="#bf4520" stroke-width="0.8"/><text data-role="name" x="563.889" y="384.056" fill="#bf4520" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 가열기</text><text x="563.889" y="395.056" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">E-101 · H 1.5 m</text></g>
+</g>
+<line x1="32" y1="676" x2="968" y2="676" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="694" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">LEGEND</text>
+<rect x="112" y="686" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="136" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">기기 (높이 비례)</text>
+<rect x="264" y="686" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="288" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">인출공간이 큰 기기</text>
+<rect x="428" y="687" width="16" height="8" fill="#4f5d75" fill-opacity="0.18"/>
+<text x="452" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">정비공간</text>
+<rect x="528" y="687" width="16" height="8" fill="#bf4520" fill-opacity="0.28"/>
+<text x="552" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">튜브 인출공간</text>
+<text x="968" y="695" fill="#4f5d75" font-size="13" font-style="italic" font-family="&#x27;Instrument Serif&#x27;, &#x27;Noto Serif&#x27;, &#x27;Noto Serif KR&#x27;, serif" text-anchor="end">격자 5 m · 축척 1:10 (화면 기준)</text>
+</svg></div>
+      <div class="hud"><span id="coord">x – · y – mm</span><span style="display:inline-flex;align-items:center;gap:6px"><span id="scalebar" style="display:inline-block;height:4px;border:1px solid #2d3142;border-top:0"></span><span id="scaletext"></span></span></div>
+      <div class="hint" id="hint">끌어서 이동 · 휠로 확대 · 기기를 누르면 상세</div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="sec"><h3>선택한 기기</h3><div id="insp" class="insp-empty">평면에서 기기를 누르거나 아래 일람표의 행을 누르세요.</div></div>
+    <div class="sec plan-only"><h3>레이어 (DXF 와 같음)</h3><div style="display:flex;flex-wrap:wrap;gap:6px">
+      <label class="tg"><input type="checkbox" data-l="EQUIP" checked>기기</label><label class="tg"><input type="checkbox" data-l="CLEAR" checked>정비공간</label><label class="tg"><input type="checkbox" data-l="PULL" checked>인출공간</label><label class="tg"><input type="checkbox" data-l="TEXT" checked>태그</label><label class="tg"><input type="checkbox" data-l="DIM" checked>치수</label><label class="tg"><input type="checkbox" data-l="GAP" checked>순간격</label><label class="tg"><input type="checkbox" data-l="GRID" checked>격자</label><label class="tg"><input type="checkbox" data-l="SITE" checked>부지</label></div></div>
+    <div class="sec"><h3>범례</h3><div style="display:grid;gap:6px;font-size:13px">
+      <span><span class="swatch" style="background:#fff;border:1.2px solid #2d3142"></span>기기 외형 (equipment.json)</span>
+      <span><span class="swatch" style="background:rgba(45,49,66,.035);border:1px dashed rgba(45,49,66,.45)"></span>정비공간 1000 mm</span>
+      <span><span class="swatch" style="background:rgba(191,69,32,.06);border:1px dashed #bf4520"></span>튜브 인출공간</span>
+      <span><span class="swatch" style="background:#bf4520;height:2px"></span>이웃 기기 순간격 (mm)</span></div>
+      <p class="src" style="margin-top:8px">부지 출처: input/design_basis.md §8.1<br>기준 출처: input/design_basis.md §7.1</p></div>
+  </aside>
+</div>
+<section class="lower">
+  <div><h2>기기 일람표</h2><div class="tbl"><table id="sched"><thead><tr><th>Tag</th><th>기기</th><th>L × W × H (mm)</th><th>위치 x, y (mm)</th><th>회전</th><th>정비공간</th><th>인출공간</th><th>외형 출처</th></tr></thead><tbody><tr data-tag="T-101"><td class="m">T-101</td><td>급수 탱크</td><td class="n">3,000 × 3,000 × 3,500</td><td class="n">2,000, 4,500</td><td class="n">0°</td><td class="n">1,000</td><td class="n">-</td><td class="m">input/equipment_data.md §1</td></tr><tr data-tag="P-101"><td class="m">P-101</td><td>급수 펌프</td><td class="n">1,800 × 800 × 1,000</td><td class="n">7,500, 5,600</td><td class="n">0°</td><td class="n">1,000</td><td class="n">-</td><td class="m">input/equipment_data.md §2</td></tr><tr data-tag="E-101"><td class="m">E-101</td><td>급수 가열기</td><td class="n">5,000 × 1,200 × 1,500</td><td class="n">12,000, 5,400</td><td class="n">0°</td><td class="n">1,000</td><td class="n">5,000</td><td class="m">input/equipment_data.md §3</td></tr></tbody></table></div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px">
+    <div><h2>배치 검사 (layout_check.py)</h2><ul class="checks"><li class="OK">[OK] T-101: 위치 (2000, 4500) 크기 3000×3000 mm</li><li class="OK">[OK] P-101: 위치 (7500, 5600) 크기 1800×800 mm</li><li class="OK">[OK] E-101: 위치 (12000, 5400) 크기 5000×1200 mm</li></ul></div>
+    <div><h2>원본 내려받기</h2><div class="dl"><a href="files/layout.dxf" download>layout.dxf</a><a href="files/layout.svg" download>layout.svg</a><a href="files/layout.json" download>layout.json</a><a href="files/check.txt" download>check.txt</a><a href="files/equipment.json" download>equipment.json</a><a href="axo.html">입체 배치도 (한 장)</a></div>
+    <p class="src" style="margin-top:10px">DXF R12 · 단위 mm · 레이어 SITE/EQUIP/CLEAR/PULL/TEXT/DIM/TITLE</p></div>
+  </div>
+</section>
+<footer><span>layout+equipment sha256 b27c7dd038e6 · diagram-design default skin</span><span class="sign">작성: AI 초안(검토 전) · 검토: ________ · 승인: ________</span></footer>
+<script type="application/json" id="data">{"site": {"W_mm": 24000, "H_mm": 12000, "source": "input/design_basis.md §8.1"}, "rules": {"default_clearance_mm": 1000, "source": "input/design_basis.md §7.1"}, "title": {"project": "급수가열 계통", "title": "EQUIPMENT LAYOUT", "dwg_no": "SP-001", "rev": "A", "scale": null}, "focal": "E-101", "items": [{"tag": "T-101", "label": "급수 탱크", "type": "vessel", "fp": [2000, 4500, 5000, 7500], "clr": [1000, 3500, 6000, 8500], "pull": null, "shape": "circle", "H": 3500, "rot": 0, "clr_mm": 1000, "pull_mm": null, "src": "input/equipment_data.md §1", "results": [{"k": "V_m3", "v": 6.0470216, "u": "m³"}, {"k": "Q_m3h", "v": 36.28213, "u": "m³/h"}], "unknowns": []}, {"tag": "P-101", "label": "급수 펌프", "type": "pump", "fp": [7500, 5600, 9300, 6400], "clr": [6500, 4600, 10300, 7400], "pull": null, "shape": "rect", "H": 1000, "rot": 0, "clr_mm": 1000, "pull_mm": null, "src": "input/equipment_data.md §2", "results": [{"k": "shaft_kW", "v": 25.5144, "u": "kW"}, {"k": "head_m", "v": 195.13085, "u": "m"}, {"k": "Q_m3h", "v": 36.28213, "u": "m³/h"}], "unknowns": []}, {"tag": "E-101", "label": "급수 가열기", "type": "hx", "fp": [12000, 5400, 17000, 6600], "clr": [11000, 4400, 18000, 7600], "pull": [17000, 5400, 22000, 6600], "shape": "rect", "H": 1500, "rot": 0, "clr_mm": 1000, "pull_mm": 5000, "src": "input/equipment_data.md §3", "results": [{"k": "area_m2", "v": 35.093623, "u": "m²"}, {"k": "LMTD", "v": 63.6013, "u": "°C"}, {"k": "Q_cold_kW", "v": 3348.0, "u": "kW"}], "unknowns": []}], "unplaced": []}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const svg = $("#plan"), NS = "http://www.w3.org/2000/svg";
+  const W = D.site.W_mm, H = D.site.H_mm;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (v, d = 0) => (v === null || v === undefined ? "미확인" : Number(v).toLocaleString("ko-KR", { maximumFractionDigits: d, minimumFractionDigits: d }));
+  const V = { x: -W * 0.06, y: -H * 1.12, w: W * 1.12, h: H * 1.24 };  // viewBox (mm, 화면 y = -평면 y)
+  const S = { sel: null, hover: null, measure: false, pts: [], cursor: null, layers: { GRID: true, SITE: true, CLEAR: true, PULL: true, EQUIP: true, TEXT: true, DIM: true, GAP: true } };
+  const items = D.items;
+  const byTag = Object.fromEntries(items.map((i) => [i.tag, i]));
+  const px = () => svg.clientWidth / V.w;  // 화면 px / mm
+  const fs = (p) => p / px();               // 화면 px → mm
+  function fit() {
+    const r = svg.clientWidth / Math.max(1, svg.clientHeight), pad = 0.08;
+    let w = W * (1 + 2 * pad) + 2000, h = H * (1 + 2 * pad) + 2500;
+    if (w / h > r) h = w / r; else w = h * r;
+    V.w = w; V.h = h; V.x = W / 2 - w / 2; V.y = -H / 2 - h / 2 + 500; render();
+  }
+  function el(tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; }
+  function gaps() {  // 겹치는 투영이 있는 이웃 사이 순간격 (x 방향, y 방향)
+    const out = [];
+    for (const a of items) for (const b of items) {
+      if (a === b) continue;
+      const [ax0, ay0, ax1, ay1] = a.fp, [bx0, by0, bx1, by1] = b.fp;
+      if (bx0 >= ax1 && Math.min(ay1, by1) > Math.max(ay0, by0)) {
+        const between = items.some((c) => c !== a && c !== b && c.fp[0] < bx0 && c.fp[2] > ax1 && Math.min(c.fp[3], Math.min(ay1, by1)) > Math.max(c.fp[1], Math.max(ay0, by0)));
+        if (!between) out.push({ a: a.tag, b: b.tag, axis: "x", x0: ax1, x1: bx0, y: (Math.max(ay0, by0) + Math.min(ay1, by1)) / 2, d: bx0 - ax1 });
+      }
+      if (by0 >= ay1 && Math.min(ax1, bx1) > Math.max(ax0, bx0)) {
+        const between = items.some((c) => c !== a && c !== b && c.fp[1] < by0 && c.fp[3] > ay1 && Math.min(c.fp[2], Math.min(ax1, bx1)) > Math.max(c.fp[0], Math.max(ax0, bx0)));
+        if (!between) out.push({ a: a.tag, b: b.tag, axis: "y", y0: ay1, y1: by0, x: (Math.max(ax0, bx0) + Math.min(ax1, bx1)) / 2, d: by0 - ay1 });
+      }
+    }
+    return out;
+  }
+  const GAPS = gaps();
+  function snap(p) {  // 기기 모서리·부지 모서리에 붙인다 (화면 10px 이내)
+    const cands = [[0, 0], [W, 0], [W, H], [0, H]];
+    for (const i of items) { const [x0, y0, x1, y1] = i.fp; cands.push([x0, y0], [x1, y0], [x1, y1], [x0, y1], [(x0 + x1) / 2, (y0 + y1) / 2]); }
+    let best = null, bd = fs(10);
+    for (const c of cands) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < bd) { bd = d; best = c; } }
+    return best ? [best[0], best[1]] : [Math.round(p[0] / 50) * 50, Math.round(p[1] / 50) * 50];
+  }
+  function dimLine(g, x0, y0, x1, y1, text, off, cls) {  // 평면 좌표 mm. off: 화면 px 수직 오프셋
+    const sw = { "vector-effect": "non-scaling-stroke" };
+    const horiz = Math.abs(y1 - y0) < 1e-6, o = fs(off);
+    const ax0 = horiz ? x0 : x0 + o, ay0 = horiz ? y0 + o : y0, ax1 = horiz ? x1 : x1 + o, ay1 = horiz ? y1 + o : y1;
+    g.append(el("line", { x1: ax0, y1: -ay0, x2: ax1, y2: -ay1, stroke: cls === "acc" ? "#bf4520" : "#4f5d75", "stroke-width": 1, ...sw }));
+    for (const [x, y] of [[ax0, ay0], [ax1, ay1]]) g.append(el("line", { x1: x - fs(4), y1: -(y - fs(4)), x2: x + fs(4), y2: -(y + fs(4)), stroke: cls === "acc" ? "#bf4520" : "#4f5d75", "stroke-width": 1, ...sw }));
+    const mx = (ax0 + ax1) / 2, my = (ay0 + ay1) / 2, f = fs(10.5);
+    const tw = text.length * f * 0.62 + fs(8);
+    const tx = horiz ? mx : mx + fs(6), ty = horiz ? my + fs(6) : my;
+    g.append(el("rect", { x: horiz ? tx - tw / 2 : tx, y: -(ty + f * 1.1), width: tw, height: f * 1.5, fill: "#f5f5f5" }));
+    g.append(el("text", { x: horiz ? tx : tx + fs(4), y: -(ty + f * 0.1), "font-size": f, "font-family": "Geist Mono, monospace", fill: cls === "acc" ? "#bf4520" : "#4f5d75", "text-anchor": horiz ? "middle" : "start" }, text));
+  }
+  function render() {
+    svg.setAttribute("viewBox", `${V.x} ${V.y} ${V.w} ${V.h}`);
+    svg.replaceChildren();
+    const L = S.layers, sw = { "vector-effect": "non-scaling-stroke" };
+    const g = (name) => { const e = el("g", { "data-layer": name }); svg.append(e); return e; };
+    if (L.GRID) {
+      const G = g("GRID"), step = px() * 1000 > 18 ? 1000 : 5000;
+      for (let x = 0; x <= W; x += step) G.append(el("line", { x1: x, y1: 0, x2: x, y2: -H, stroke: x % 5000 === 0 ? "rgba(45,49,66,.12)" : "rgba(45,49,66,.05)", "stroke-width": 1, ...sw }));
+      for (let y = 0; y <= H; y += step) G.append(el("line", { x1: 0, y1: -y, x2: W, y2: -y, stroke: y % 5000 === 0 ? "rgba(45,49,66,.12)" : "rgba(45,49,66,.05)", "stroke-width": 1, ...sw }));
+      for (let x = 0; x <= W; x += 5000) G.append(el("text", { x, y: fs(14), "font-size": fs(10), "font-family": "Geist Mono, monospace", fill: "#5a6580", "text-anchor": "middle" }, `${x / 1000}`));
+      for (let y = 5000; y <= H; y += 5000) G.append(el("text", { x: -fs(8), y: -y + fs(3.5), "font-size": fs(10), "font-family": "Geist Mono, monospace", fill: "#5a6580", "text-anchor": "end" }, `${y / 1000}`));
+    }
+    if (L.SITE) g("SITE").append(el("rect", { x: 0, y: -H, width: W, height: H, fill: "none", stroke: "#2d3142", "stroke-width": 1.6, ...sw }));
+    if (L.CLEAR) { const G = g("CLEAR"); for (const i of items) if (i.clr) { const [x0, y0, x1, y1] = i.clr; G.append(el("rect", { x: x0, y: -y1, width: x1 - x0, height: y1 - y0, fill: "rgba(45,49,66,.035)", stroke: "rgba(45,49,66,.45)", "stroke-width": 1, "stroke-dasharray": "6 4", ...sw })); } }
+    if (L.PULL) { const G = g("PULL"); for (const i of items) if (i.pull) { const [x0, y0, x1, y1] = i.pull; G.append(el("rect", { x: x0, y: -y1, width: x1 - x0, height: y1 - y0, fill: "rgba(191,69,32,.06)", stroke: "#bf4520", "stroke-width": 1, "stroke-dasharray": "6 4", ...sw })); } }
+    if (L.EQUIP) {
+      const G = g("EQUIP");
+      for (const i of items) {
+        const [x0, y0, x1, y1] = i.fp, on = S.sel === i.tag, hv = S.hover === i.tag, foc = i.tag === D.focal;
+        const a = { fill: on ? "rgba(191,69,32,.14)" : foc ? "rgba(191,69,32,.08)" : "#ffffff", stroke: on || foc ? "#bf4520" : "#2d3142", "stroke-width": on ? 2.4 : hv ? 2 : 1.2, ...sw, "data-tag": i.tag, style: "cursor:pointer" };
+        G.append(i.shape === "circle" ? el("circle", { cx: (x0 + x1) / 2, cy: -(y0 + y1) / 2, r: Math.min(x1 - x0, y1 - y0) / 2, ...a })
+          : el("rect", { x: x0, y: -y1, width: x1 - x0, height: y1 - y0, ...a }));
+      }
+    }
+    if (L.DIM) {
+      const G = g("DIM"), xs = [...new Set([0, W, ...items.flatMap((i) => [i.fp[0], i.fp[2]])])].sort((a, b) => a - b);
+      for (let k = 0; k < xs.length - 1; k++) if (xs[k + 1] - xs[k] > 0) dimLine(G, xs[k], 0, xs[k + 1], 0, fmt(xs[k + 1] - xs[k]), -26);
+      dimLine(G, 0, 0, W, 0, fmt(W), -52);
+      const ys = [...new Set([0, H, ...items.flatMap((i) => [i.fp[1], i.fp[3]])])].sort((a, b) => a - b);
+      for (let k = 0; k < ys.length - 1; k++) if (ys[k + 1] - ys[k] > 0) dimLine(G, 0, ys[k], 0, ys[k + 1], fmt(ys[k + 1] - ys[k]), -64);
+    }
+    if (L.GAP) { const G = g("GAP"); for (const q of GAPS) q.axis === "x" ? dimLine(G, q.x0, q.y, q.x1, q.y, `${fmt(q.d)}`, 0, "acc") : dimLine(G, q.x, q.y0, q.x, q.y1, `${fmt(q.d)}`, 0, "acc"); }
+    if (L.TEXT) {
+      const G = g("TEXT");
+      for (const i of items) {
+        const [x0, y0, x1, y1] = i.fp, cx = (x0 + x1) / 2;
+        G.append(el("text", { x: cx, y: -(y1) - fs(18), "font-size": fs(12.5), "font-weight": 600, "font-family": "Geist, Noto Sans KR, sans-serif", fill: i.tag === D.focal ? "#bf4520" : "#2d3142", "text-anchor": "middle", style: "pointer-events:none" }, i.label || i.tag));
+        G.append(el("text", { x: cx, y: -(y1) - fs(6), "font-size": fs(9.5), "font-family": "Geist Mono, monospace", fill: "#4f5d75", "text-anchor": "middle", style: "pointer-events:none" }, `${i.tag} · ${fmt(i.fp[2] - i.fp[0])}×${fmt(i.fp[3] - i.fp[1])}`));
+      }
+    }
+    // 측정
+    const M = g("MEASURE");
+    const pts = S.pts.concat(S.measure && S.pts.length === 1 && S.cursor ? [snap(S.cursor)] : []);
+    for (const p of pts) M.append(el("circle", { cx: p[0], cy: -p[1], r: fs(4), fill: "#bf4520" }));
+    if (pts.length === 2) {
+      const [a, b] = pts, d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      M.append(el("line", { x1: a[0], y1: -a[1], x2: b[0], y2: -b[1], stroke: "#bf4520", "stroke-width": 1.6, "stroke-dasharray": "5 4", ...sw }));
+      const t = `${fmt(d)} mm  (Δx ${fmt(Math.abs(b[0] - a[0]))} · Δy ${fmt(Math.abs(b[1] - a[1]))})`, f = fs(11.5), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      M.append(el("rect", { x: mx - t.length * f * 0.31 - fs(6), y: -my - f * 2.2, width: t.length * f * 0.62 + fs(12), height: f * 1.6, fill: "#2d3142", rx: fs(3) }));
+      M.append(el("text", { x: mx, y: -my - f * 1.05, "font-size": f, "font-family": "Geist Mono, monospace", fill: "#f5f5f5", "text-anchor": "middle" }, t));
+    }
+    scale();
+  }
+  function scale() {
+    const target = 120 / px(), nice = [100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.5) || 10000;
+    $("#scalebar").style.width = `${nice * px()}px`; $("#scaletext").textContent = `${nice >= 1000 ? nice / 1000 + " m" : nice + " mm"}`;
+  }
+  function toModel(evt) { const r = svg.getBoundingClientRect(); return [V.x + (evt.clientX - r.left) / px(), -(V.y + (evt.clientY - r.top) / px())]; }
+  let drag = null;
+  svg.addEventListener("pointerdown", (e) => {
+    if (S.measure) { const p = snap(toModel(e)); S.pts = S.pts.length >= 2 ? [p] : S.pts.concat([p]); render(); return; }
+    const t = e.target.getAttribute("data-tag");
+    if (t) { select(t); return; }
+    drag = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; svg.classList.add("drag"); svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener("pointermove", (e) => {
+    const m = toModel(e); S.cursor = m;
+    $("#coord").textContent = `x ${fmt(m[0])} · y ${fmt(m[1])} mm`;
+    if (drag) { V.x = drag.vx - (e.clientX - drag.x) / px(); V.y = drag.vy - (e.clientY - drag.y) / px(); render(); return; }
+    const t = e.target.getAttribute && e.target.getAttribute("data-tag");
+    if (t !== S.hover) { S.hover = t; render(); } else if (S.measure && S.pts.length === 1) render();
+  });
+  svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("drag"); });
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const m = toModel(e), k = Math.exp(e.deltaY * 0.0012), nw = Math.min(Math.max(V.w * k, 2000), W * 6);
+    const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / svg.clientWidth, fy = (e.clientY - r.top) / svg.clientHeight;
+    V.h *= nw / V.w; V.w = nw; V.x = m[0] - fx * V.w; V.y = -m[1] - fy * V.h; render();
+  }, { passive: false });
+  function zoom(k) { const cx = V.x + V.w / 2, cy = V.y + V.h / 2; V.w *= k; V.h *= k; V.x = cx - V.w / 2; V.y = cy - V.h / 2; render(); }
+  function setMeasure(on) { S.measure = on; S.pts = []; $("#b-measure").setAttribute("aria-pressed", on); svg.classList.toggle("measure", on); $("#hint").textContent = on ? "두 점을 누르면 거리를 잽니다 · 모서리에 붙음 · Esc 로 끝" : "끌어서 이동 · 휠로 확대 · 기기를 누르면 상세"; render(); }
+  function select(tag) {
+    S.sel = tag; render();
+    $$("#sched tbody tr").forEach((r) => r.classList.toggle("sel", r.dataset.tag === tag));
+    const i = byTag[tag]; if (!i) return;
+    const near = GAPS.filter((q) => q.a === tag || q.b === tag).map((q) => `${q.a === tag ? q.b : q.a} ${fmt(q.d)} mm`).join(" · ") || "-";
+    $("#insp").innerHTML = `<div><div class="name">${esc(i.label || i.tag)}</div><div class="src">${esc(i.tag)} · ${esc(i.type)}${i.tag === D.focal ? " · 강조" : ""}</div></div>
+      <dl class="kv"><dt>위치 (좌하단)</dt><dd>${fmt(i.fp[0])}, ${fmt(i.fp[1])}</dd><dt>평면 L×W</dt><dd>${fmt(i.fp[2] - i.fp[0])} × ${fmt(i.fp[3] - i.fp[1])}</dd>
+      <dt>높이 H</dt><dd>${fmt(i.H)}</dd><dt>회전</dt><dd>${i.rot}°</dd><dt>정비공간</dt><dd>${i.clr_mm === null ? "미확인" : fmt(i.clr_mm)}</dd><dt>튜브 인출</dt><dd>${i.pull_mm ? fmt(i.pull_mm) : "-"}</dd>
+      <dt>이웃 순간격</dt><dd>${esc(near)}</dd>${i.results.map((r) => `<dt>${esc(r.k)}</dt><dd>${r.v === null ? "미확인" : esc(typeof r.v === "number" ? fmt(r.v, 2) : r.v)} ${esc(r.u)}</dd>`).join("")}</dl>
+      <div class="src">외형 출처: ${esc(i.src || "미확인")}</div>${i.unknowns.length ? `<div class="src" style="color:#8a5a00">미확인: ${esc(i.unknowns.join(" · "))}</div>` : ""}`;
+  }
+  $("#b-fit").onclick = fit; $("#b-in").onclick = () => zoom(0.8); $("#b-out").onclick = () => zoom(1.25); $("#b-measure").onclick = () => setMeasure(!S.measure);
+  $$("[data-l]").forEach((c) => c.addEventListener("change", () => { S.layers[c.dataset.l] = c.checked; render(); }));
+  $$("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const plan = b.dataset.tab === "plan"; $("#plan").hidden = !plan; $(".hud").hidden = !plan; $("#hint").hidden = !plan; $("#axo").hidden = plan;
+    $$(".plan-only").forEach((x) => (x.hidden = !plan)); if (plan) fit();
+  }));
+  $$("#sched tbody tr").forEach((r) => r.addEventListener("click", () => { select(r.dataset.tag); }));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input")) return;
+    if (e.key === "Escape") setMeasure(false); else if (e.key === "f" || e.key === "F") fit(); else if (e.key === "m" || e.key === "M") setMeasure(!S.measure);
+    else if (e.key === "+" || e.key === "=") zoom(0.8); else if (e.key === "-") zoom(1.25);
+  });
+  new ResizeObserver(() => fit()).observe(svg);
+  fit();
+  if (D.focal) select(D.focal);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+{
+  "_doc": "이 프로젝트가 쓰는 스킬·에이전트·라이브러리·앱의 단일 목록. 추가·제거·버전 변경은 여기부터 고치고 python tools/doctor.py 로 확인한다.",
+  "skills": {
+    "own": {
+      "hmb-diagram": {
+        "scripts": [
+          "hmb_build.py",
+          "hmb_check.py",
+          "hmb_props.py",
+          "hmb_html.py",
+          "dd.py"
+        ],
+        "layer": "drawio-skill + diagram-design"
+      },
+      "system-calc": {
+        "scripts": [
+          "calc_build.py",
+          "calc_check.py",
+          "recalc_lo.py",
+          "system_html.py"
+        ],
+        "layer": "xlsx + diagram-design"
+      },
+      "layout-drawing": {
+        "scripts": [
+          "layout_build.py",
+          "layout_check.py",
+          "layout_geom.py",
+          "layout_site.py"
+        ],
+        "layer": "dxf + diagram-design(axonometric) · Coolify 배포"
+      },
+      "plant-orchestrator": {
+        "scripts": [
+          "handoff.py",
+          "integrity.py",
+          "same_twice.py",
+          "source_check.py"
+        ],
+        "layer": null
+      }
+    },
+    "base": {
+      "drawio-skill": {
+        "source": "agents365-ai/drawio-skill",
+        "install": "npx skills add agents365-ai/drawio-skill --skill drawio-skill -a claude-code -y"
+      },
+      "xlsx": {
+        "source": "anthropics/skills",
+        "install": "npx skills add anthropics/skills --skill xlsx -a claude-code -y"
+      },
+      "dxf": {
+        "source": "earthtojake/text-to-cad",
+        "install": "npx skills add earthtojake/text-to-cad --skill dxf -a claude-code -y"
+      },
+      "diagram-design": {
+        "source": "cathrynlavery/diagram-design",
+        "install": "npx skills add cathrynlavery/diagram-design --skill diagram-design -a claude-code -y",
+        "skin": "default (사용자 선택, 2026-10-28)"
+      }
+    }
+  },
+  "agents": {
+    "plant-blue": ".claude/skills/plant-orchestrator/agents/plant-blue.md",
+    "plant-red": ".claude/skills/plant-orchestrator/agents/plant-red.md"
+  },
+  "python": {
+    "openpyxl": {
+      "import": "openpyxl",
+      "min": "3.1",
+      "need": "required",
+      "for": "system-calc",
+      "install": "python -m pip install openpyxl"
+    },
+    "CoolProp": {
+      "import": "CoolProp",
+      "min": "7.0",
+      "need": "required",
+      "for": "hmb-diagram 물성(IF97)",
+      "install": "python -m pip install CoolProp"
+    }
+  },
+  "apps": {
+    "draw.io": {
+      "need": "optional",
+      "for": "hmb.drawio → PNG/PDF",
+      "paths": [
+        "%LOCALAPPDATA%/Programs/draw.io/draw.io.exe",
+        "C:/Program Files/draw.io/draw.io.exe",
+        "/Applications/draw.io.app/Contents/MacOS/draw.io"
+      ],
+      "which": [
+        "drawio",
+        "draw.io"
+      ],
+      "version": [
+        "--version"
+      ],
+      "install": "winget install --id JGraph.Draw -e"
+    },
+    "LibreOffice": {
+      "need": "optional",
+      "for": "calc.xlsx 재계산 (Windows: recalc_lo.py)",
+      "paths": [
+        "C:/Program Files/LibreOffice/program/soffice.exe",
+        "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+      ],
+      "which": [
+        "soffice"
+      ],
+      "version": null,
+      "install": "winget install --id TheDocumentFoundation.LibreOffice -e"
+    },
+    "uv": {
+      "need": "optional",
+      "for": "cadgen 설치",
+      "paths": [
+        "%LOCALAPPDATA%/Microsoft/WinGet/Packages/astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe/uv.exe"
+      ],
+      "which": [
+        "uv"
+      ],
+      "version": [
+        "--version"
+      ],
+      "install": "winget install --id astral-sh.uv -e"
+    },
+    "cadgen": {
+      "need": "optional",
+      "for": "layout.dxf 검증 (dxf 레이어)",
+      "paths": [
+        "~/.local/bin/cadgen.cmd",
+        "~/.local/bin/cadgen"
+      ],
+      "which": [
+        "cadgen"
+      ],
+      "version": null,
+      "pin": "0.8.1",
+      "install": "uvx --no-config --managed-python --python 3.13 --from cadgen==0.8.1 cadgen doctor"
+    },
+    "node/npx": {
+      "need": "optional",
+      "for": "skills.sh 레이어 설치·갱신",
+      "paths": [],
+      "which": [
+        "npx"
+      ],
+      "version": [
+        "--version"
+      ],
+      "install": "https://nodejs.org"
+    },
+    "docker": {
+      "need": "optional",
+      "for": "layout/site 컨테이너 로컬 시험 (Coolify 배포 전)",
+      "paths": [],
+      "which": [
+        "docker"
+      ],
+      "version": [
+        "--version"
+      ],
+      "install": "https://docs.docker.com/desktop/"
+    }
+  },
+  "platform": {
+    "file": "platform/index.html",
+    "artifact": "https://claude.ai/artifact/KLee6JrGogAsPvEVi66vsg"
+  },
+  "runtime": {
+    "files": [
+      "server.py",
+      "start_platform.bat",
+      ".env.example",
+      "runtime/llm.py",
+      "runtime/agents.py",
+      "runtime/scheduler.py",
+      "runtime/samples/feedwater/design_basis.md"
+    ],
+    "env": {
+      "GEMINI_API_KEY": "required",
+      "GEMINI_MODEL": "optional",
+      "DATUM_PORT": "optional",
+      "DATUM_TICK": "optional"
+    },
+    "url": "http://127.0.0.1:8780/#app"
+  }
+}

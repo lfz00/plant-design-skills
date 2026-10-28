@@ -1,0 +1,12 @@
+{
+  "interval_min": 5,
+  "timeout_min": 60,
+  "command": ["claude", "-p", "{prompt}", "--permission-mode", "acceptEdits", "--allowedTools", "Bash(python *)", "Agent"],
+  "prompt": "{skill} 스킬을 '트리거 실행' 절차로 실행한다. 트리거 파일: {trigger}. 작업 폴더: {work}. 결과는 handoff.py emit 으로만 알리고 다른 에이전트를 직접 부르지 않는다.",
+  "agents": {
+    "orchestrator": {"skill": "plant-orchestrator", "offset_min": 0},
+    "hmb": {"skill": "hmb-diagram", "offset_min": 1},
+    "system": {"skill": "system-calc", "offset_min": 2},
+    "layout": {"skill": "layout-drawing", "offset_min": 3}
+  }
+}

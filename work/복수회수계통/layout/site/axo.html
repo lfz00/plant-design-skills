@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>급수가열 계통 기기 배치도 (입체)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --paper: #f5f5f5; --paper2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
+      --rule: rgba(45,49,66,0.12); --accent: #bf4520; --sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, monospace; --serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; }
+    body { font-family: var(--sans); background: var(--paper); color: var(--ink); padding: 3rem 2rem; }
+    .frame { max-width: 1280px; margin: 0 auto; display: grid; gap: 1.75rem; }
+    .eyebrow { font-family: var(--mono); font-size: .66rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h1 { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+    h2 { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; letter-spacing: -.01em; margin-bottom: .75rem; }
+    .lede { color: var(--muted); font-size: .9rem; max-width: 70ch; margin-top: .5rem; line-height: 1.6; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg.dd { width: 100%; display: block; }
+    .cards { display: grid; gap: 12px; }
+    .card { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+    .card .k { font-family: var(--sans); font-size: .78rem; font-weight: 500; color: var(--muted); }  /* 한글 라벨: mono 슬롯 대신 12px sans 500 (style-guide Korean labels) */
+    .card .v { font-family: var(--mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .card .v small { font-size: .75rem; color: var(--muted); margin-left: 4px; }
+    .card p { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin-right: 6px; vertical-align: middle; }
+    .dot.a { background: var(--accent); }
+    .tbl { overflow-x: auto; border-top: 1px solid var(--ink); }
+    table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+    th { font-family: var(--sans); font-size: .75rem; color: var(--muted); font-weight: 500; text-align: left; padding: 10px 10px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    td.m { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+    td.u { color: #8a5a00; }
+    footer { border-top: 1px solid var(--rule); padding-top: 12px; color: var(--muted); font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sign { font-family: var(--sans); letter-spacing: 0; }
+    @media print { .diagram-container { overflow-x: visible; } svg.dd { min-width: 0 !important; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header><p class="eyebrow">Axonometric plan · Diagram Design</p><h1>급수가열 계통 기기 배치도 (입체)</h1></header>
+    <p class="lede">부지 24 × 12 m · 기기 높이는 equipment.json 외형 H 에 비례. 점선은 정비공간, 주황 점선은 튜브 인출공간.</p>
+    <section class="diagram-container">
+<svg class="dd" viewBox="0 0 1000 728" style="min-width:1000px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layout-axo-title layout-axo-desc">
+<title id="layout-axo-title">급수가열 계통 입체 배치도</title>
+<desc id="layout-axo-desc">부지 24 × 12 m 위에 기기 3대를 높이와 함께 비스듬히 위에서 본 배치도입니다.</desc>
+<defs>
+<marker id="layout-axo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="layout-axo-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<g data-axo-plan data-origin="346.7 161.4">
+<g data-plate data-rect="0 0 24000 12000 0" data-z="0" data-t="8">
+<polygon points="40.0,314.8 653.3,621.4 653.3,629.4 40.0,322.8" fill="#ffffff" stroke-linejoin="round"/>
+<polygon points="40.0,314.8 653.3,621.4 653.3,629.4 40.0,322.8" fill="rgba(45,49,66,0.07)" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="653.3,621.4 960.0,468.1 960.0,476.1 653.3,629.4" fill="#ffffff" stroke-linejoin="round"/>
+<polygon points="653.3,621.4 960.0,468.1 960.0,476.1 653.3,629.4" fill="rgba(45,49,66,0.15)" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="346.7,161.4 960.0,468.1 653.3,621.4 40.0,314.8" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<line x1="167.8" y1="378.7" x2="474.4" y2="225.3" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="295.6" y1="442.6" x2="602.2" y2="289.2" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="423.3" y1="506.4" x2="730.0" y2="353.1" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="551.1" y1="570.3" x2="857.8" y2="417.0" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="167.8" y1="250.9" x2="781.1" y2="557.6" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+<line x1="295.6" y1="187.0" x2="908.9" y2="493.7" stroke="rgba(45,49,66,0.07)" stroke-width="0.8"/>
+</g>
+<polygon points="218.9,250.9 346.7,314.8 218.9,378.7 91.1,314.8" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="316.0,330.1 413.1,378.7 341.6,414.4 244.4,365.9" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="428.4,376.1 607.3,465.6 525.6,506.4 346.7,417.0" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.3)" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<polygon points="556.2,465.6 684.0,529.4 653.3,544.8 525.6,480.9" fill="rgba(191,69,32,0.06)" stroke="#bf4520" stroke-width="0.8" stroke-dasharray="4,3" stroke-linejoin="round"/>
+<g data-box data-rect="2000 2000 5000 5000" data-z="0" data-h="3500" data-kind="building" data-name="T-101">
+<path d="M 218.9,225.3 L 164.7,225.3 L 164.7,314.8 A 54.2 27.1 0 0 0 218.9,341.9 L 218.9,252.4 Z" fill="#ffffff"/><path d="M 218.9,225.3 L 164.7,225.3 L 164.7,314.8 A 54.2 27.1 0 0 0 218.9,341.9 L 218.9,252.4 Z" fill="rgba(45,49,66,0.07)"/>
+<path d="M 218.9,225.3 L 273.1,225.3 L 273.1,314.8 A 54.2 27.1 0 0 1 218.9,341.9 L 218.9,252.4 Z" fill="#ffffff"/><path d="M 218.9,225.3 L 273.1,225.3 L 273.1,314.8 A 54.2 27.1 0 0 1 218.9,341.9 L 218.9,252.4 Z" fill="rgba(45,49,66,0.15)"/>
+<path data-role="silhouette" d="M 164.7,225.3 L 164.7,314.8 A 54.2 27.1 0 0 0 273.1,314.8 L 273.1,225.3" fill="none" stroke="#2d3142" stroke-width="1.2"/>
+<ellipse cx="218.9" cy="225.3" rx="54.2" ry="27.1" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+</g>
+<g data-box data-rect="7000 3000 8800 3800" data-z="0" data-h="1000" data-kind="building" data-name="P-101">
+<polygon points="295.6,340.3 341.6,363.3 341.6,388.9 295.6,365.9" fill="#ffffff" stroke-linejoin="round"/><polygon points="295.6,340.3 341.6,363.3 341.6,388.9 295.6,365.9" fill="rgba(45,49,66,0.07)" stroke-linejoin="round"/>
+<polygon points="341.6,363.3 362.0,353.1 362.0,378.7 341.6,388.9" fill="#ffffff" stroke-linejoin="round"/><polygon points="341.6,363.3 362.0,353.1 362.0,378.7 341.6,388.9" fill="rgba(45,49,66,0.15)" stroke-linejoin="round"/>
+<polygon points="316.0,330.1 362.0,353.1 341.6,363.3 295.6,340.3" fill="#ffffff" stroke-linejoin="round"/>
+<path data-role="silhouette" d="M 316.0,330.1 L 362.0,353.1 L 362.0,378.7 L 341.6,388.9 L 295.6,365.9 L 295.6,340.3 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="295.6,340.3 341.6,363.3 362.0,353.1" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+<line x1="341.6" y1="363.3" x2="341.6" y2="388.9" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+</g>
+<g data-box data-rect="11000 3000 16000 4200" data-z="0" data-h="1500" data-kind="building" data-name="E-101" data-focal>
+<polygon points="397.8,378.7 525.6,442.6 525.6,480.9 397.8,417.0" fill="#ffffff" stroke-linejoin="round"/><polygon points="397.8,378.7 525.6,442.6 525.6,480.9 397.8,417.0" fill="rgba(191,69,32,0.2)" stroke-linejoin="round"/>
+<polygon points="525.6,442.6 556.2,427.2 556.2,465.6 525.6,480.9" fill="#ffffff" stroke-linejoin="round"/><polygon points="525.6,442.6 556.2,427.2 556.2,465.6 525.6,480.9" fill="rgba(191,69,32,0.32)" stroke-linejoin="round"/>
+<polygon points="428.4,363.3 556.2,427.2 525.6,442.6 397.8,378.7" fill="#ffffff" stroke-linejoin="round"/><polygon points="428.4,363.3 556.2,427.2 525.6,442.6 397.8,378.7" fill="rgba(191,69,32,0.1)" stroke-linejoin="round"/>
+<path data-role="silhouette" d="M 428.4,363.3 L 556.2,427.2 L 556.2,465.6 L 525.6,480.9 L 397.8,417.0 L 397.8,378.7 Z" fill="none" stroke="#2d3142" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="397.8,378.7 525.6,442.6 556.2,427.2" fill="none" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+<line x1="525.6" y1="442.6" x2="525.6" y2="480.9" stroke="rgba(45,49,66,0.55)" stroke-width="0.8"/>
+</g>
+<g data-role="tag" data-name="급수 탱크" data-at="3500 3500 3500"><rect x="172.9" y="209.3" width="92" height="32" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="218.889" y="224.333" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 탱크</text><text x="218.889" y="235.333" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">T-101 · H 3.5 m</text></g>
+<g data-role="tag" data-name="급수 펌프" data-at="7900 3400 1000"><rect x="288.8" y="330.7" width="80" height="32" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/><text data-role="name" x="328.778" y="345.722" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 펌프</text><text x="328.778" y="356.722" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">P-101 · H 1 m</text></g>
+<g data-role="tag" data-name="급수 가열기" data-at="13500 3600 1500"><rect x="431.0" y="386.9" width="92" height="32" rx="2" fill="#f5f5f5" stroke="#bf4520" stroke-width="0.8"/><text data-role="name" x="477" y="401.944" fill="#bf4520" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 가열기</text><text x="477" y="412.944" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">E-101 · H 1.5 m</text></g>
+</g>
+<line x1="32" y1="676" x2="968" y2="676" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="694" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">LEGEND</text>
+<rect x="112" y="686" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="136" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">기기 (높이 비례)</text>
+<rect x="264" y="686" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="288" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">인출공간이 큰 기기</text>
+<rect x="428" y="687" width="16" height="8" fill="#4f5d75" fill-opacity="0.18"/>
+<text x="452" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">정비공간</text>
+<rect x="528" y="687" width="16" height="8" fill="#bf4520" fill-opacity="0.28"/>
+<text x="552" y="695" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">튜브 인출공간</text>
+<text x="968" y="695" fill="#4f5d75" font-size="13" font-style="italic" font-family="&#x27;Instrument Serif&#x27;, &#x27;Noto Serif&#x27;, &#x27;Noto Serif KR&#x27;, serif" text-anchor="end">격자 5 m · 축척 1:10 (화면 기준)</text>
+</svg>
+    </section>
+    <footer><span>layout+equipment sha256 c30500d00554 · diagram-design axonometric plan</span><span class="sign">작성: AI 초안(검토 전) · 검토: ________ · 승인: ________</span></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Coolify: Build Pack = Docker Compose 로 쓸 때. SERVICE_FQDN_LAYOUT_80 은 Coolify 가 도메인을 만들어 80 포트로 연결하는 매직 변수.
+services:
+  layout:
+    build: .
+    environment:
+      - SERVICE_FQDN_LAYOUT_80
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

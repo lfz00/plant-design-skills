@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" font-family="sans-serif" font-size="12" data-src-sha256="b27c7dd038e60329e6bb92f644dfd5d1318e3ef2f32d3c79fb3ad3a4a1f1db14">
+<rect width="1200" height="820" fill="#fff"/>
+<rect x="200.0" y="100.0" width="800.0" height="400.0" fill="none" stroke="#888" stroke-width="2"/>
+<rect x="233.3" y="216.7" width="166.7" height="166.7" fill="none" stroke="#2a2" stroke-dasharray="6 4"/>
+<circle cx="316.7" cy="300.0" r="50.0" fill="#dde8f5" stroke="#000"/>
+<text x="266.7" y="246.0" font-weight="bold">T-101 급수 탱크</text>
+<rect x="416.7" y="253.3" width="126.7" height="93.3" fill="none" stroke="#2a2" stroke-dasharray="6 4"/>
+<rect x="450.0" y="286.7" width="60.0" height="26.7" fill="#dde8f5" stroke="#000"/>
+<text x="450.0" y="282.7" font-weight="bold">P-101 급수 펌프</text>
+<rect x="566.7" y="246.7" width="233.3" height="106.7" fill="none" stroke="#2a2" stroke-dasharray="6 4"/>
+<rect x="766.7" y="280.0" width="166.7" height="40.0" fill="none" stroke="#c22" stroke-dasharray="6 4"/>
+<rect x="600.0" y="280.0" width="166.7" height="40.0" fill="#dde8f5" stroke="#000"/>
+<text x="600.0" y="276.0" font-weight="bold">E-101 급수 가열기</text>
+<text x="200.0" y="520.0">부지 24000 × 12000 mm · 초록 점선 = 정비공간 · 빨강 점선 = 인출공간</text>
+<text x="200.0" y="544.0">급수가열 계통</text>
+<text x="200.0" y="562.0">EQUIPMENT LAYOUT  DWG SP-001  REV A</text>
+<text x="200.0" y="580.0">UNIT mm  SCALE None  SRC b27c7dd038e6</text>
+<text x="200.0" y="598.0">작성: AI 초안 (검토 전)</text>
+<text x="200.0" y="616.0">검토: __________</text>
+<text x="200.0" y="634.0">승인: __________</text>
+</svg>

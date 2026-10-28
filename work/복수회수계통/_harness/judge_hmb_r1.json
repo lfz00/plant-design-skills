@@ -1,0 +1,16 @@
+[
+  {
+    "id": "R1",
+    "decision": "accept",
+    "basis": "문서",
+    "severity": "Critical",
+    "reason": "입력 문서에는 경계가 BLR(보일러 입구)로 명시되어 있으며 LP-DRUM은 원문에 없는 허위 인용이다."
+  },
+  {
+    "id": "R2",
+    "decision": "accept",
+    "basis": "문서",
+    "severity": "Major",
+    "reason": "입력 문서에 명시된 기기 명칭(급수 탱크, 급수 펌프, 급수 가열기)과 다르게 임의 명칭으로 작성되었다."
+  }
+]

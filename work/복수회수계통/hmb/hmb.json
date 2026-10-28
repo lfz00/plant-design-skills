@@ -1,0 +1,161 @@
+{
+  "project": "급수가열 계통 개정 (복수회수/CPH/LP Drum)",
+  "case": "100% Load",
+  "units": {
+    "m": "kg/s",
+    "T": "°C",
+    "P": "bar(a)",
+    "h": "kJ/kg",
+    "rho": "kg/m³",
+    "duty_kW": "kW (+ = 유체로 들어온 에너지)"
+  },
+  "criteria": {
+    "mass_tol_pct": 0.1,
+    "energy_tol_pct": 0.5,
+    "source": "input/design_basis.md §3.2"
+  },
+  "nodes": [
+    {
+      "id": "FEED",
+      "type": "boundary",
+      "label": "급수 공급",
+      "source": "input/process_description.md §3",
+      "x": 40,
+      "y": 80
+    },
+    {
+      "id": "T-101",
+      "type": "tank",
+      "label": "급수 탱크",
+      "duty_kW": 0.0,
+      "source": "input/equipment_data.md §1",
+      "x": 240,
+      "y": 80,
+      "duty_source": "에너지수지로 산출 (hmb_props.py --derive-duty)"
+    },
+    {
+      "id": "P-101",
+      "type": "pump",
+      "label": "급수 펌프",
+      "duty_kW": 25.6,
+      "source": "input/equipment_data.md §2",
+      "x": 440,
+      "y": 80,
+      "duty_source": "에너지수지로 산출 (hmb_props.py --derive-duty)"
+    },
+    {
+      "id": "E-101",
+      "type": "hx",
+      "label": "급수 가열기",
+      "duty_kW": 0,
+      "source": "input/equipment_data.md §3",
+      "x": 640,
+      "y": 80,
+      "duty_source": "열교환기 내부 교환(정의)"
+    },
+    {
+      "id": "BLR",
+      "type": "boundary",
+      "label": "보일러 입구",
+      "source": "input/process_description.md §3",
+      "x": 840,
+      "y": 80
+    },
+    {
+      "id": "STM",
+      "type": "boundary",
+      "label": "LP 증기",
+      "source": "input/process_description.md §3",
+      "x": 640,
+      "y": 280
+    },
+    {
+      "id": "COND",
+      "type": "boundary",
+      "label": "응축수 회수",
+      "source": "input/process_description.md §3",
+      "x": 840,
+      "y": 280
+    }
+  ],
+  "streams": [
+    {
+      "id": "S1",
+      "from": "FEED",
+      "to": "T-101",
+      "fluid": "water",
+      "phase": "L",
+      "m": 10.0,
+      "T": 40.0,
+      "P": 1.013,
+      "h": 167.62,
+      "rho": 992.224,
+      "source": "input/process_description.md §2.1 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))"
+    },
+    {
+      "id": "S2",
+      "from": "T-101",
+      "to": "P-101",
+      "fluid": "water",
+      "phase": "L",
+      "m": 10.0,
+      "T": 40.0,
+      "P": 1.013,
+      "h": 167.62,
+      "rho": 992.224,
+      "source": "input/process_description.md §2.2 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))"
+    },
+    {
+      "id": "S3",
+      "from": "P-101",
+      "to": "E-101",
+      "fluid": "water",
+      "phase": "L",
+      "m": 10.0,
+      "T": 40.21,
+      "P": 20.0,
+      "h": 170.18,
+      "rho": 992.973,
+      "source": "input/process_description.md §2.3 | h·rho: CoolProp 8.0.0 IF97 (T=40.21 °C, P=20.0 bar(a))"
+    },
+    {
+      "id": "S4",
+      "from": "E-101",
+      "to": "BLR",
+      "fluid": "water",
+      "phase": "L",
+      "m": 10.0,
+      "T": 120.0,
+      "P": 19.5,
+      "h": 505.02,
+      "rho": 943.98,
+      "source": "input/process_description.md §2.4 | h·rho: CoolProp 8.0.0 IF97 (T=120.0 °C, P=19.5 bar(a))"
+    },
+    {
+      "id": "S5",
+      "from": "STM",
+      "to": "E-101",
+      "fluid": "water",
+      "phase": "sat_V",
+      "m": 1.5904,
+      "T": 151.84,
+      "P": 5.0,
+      "h": 2748.11,
+      "rho": 2.668,
+      "source": "input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 1)"
+    },
+    {
+      "id": "S6",
+      "from": "E-101",
+      "to": "COND",
+      "fluid": "water",
+      "phase": "sat_L",
+      "m": 1.5904,
+      "T": 151.84,
+      "P": 5.0,
+      "h": 640.19,
+      "rho": 915.284,
+      "source": "input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 0)"
+    }
+  ]
+}

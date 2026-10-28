@@ -1,0 +1,11 @@
+{
+  "title": {"project": "EXAMPLE - FEEDWATER HEATING", "title": "EQUIPMENT LAYOUT", "dwg_no": "EX-L-001", "rev": "A", "scale": "1:100"},
+  "site": {"W_mm": 24000, "H_mm": 12000, "source": "예시 부지 도면 (실제 도면으로 교체)"},
+  "rules": {"default_clearance_mm": 1000, "source": "예시 설계기준서 §7 정비공간"},
+  "equipment": "equipment.json",
+  "place": [
+    {"tag": "T-101", "x_mm": 2000, "y_mm": 2000, "rot": 0},
+    {"tag": "P-101", "x_mm": 7500, "y_mm": 3000, "rot": 0},
+    {"tag": "E-101", "x_mm": 11500, "y_mm": 3000, "rot": 0}
+  ]
+}

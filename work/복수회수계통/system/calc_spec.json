@@ -1,0 +1,89 @@
+{
+  "project": "급수가열 계통 개정 (복수회수/CPH/LP Drum)",
+  "items": [
+    {
+      "tag": "T-101",
+      "type": "vessel",
+      "label": "급수 탱크",
+      "s": "S2",
+      "params": {
+        "residence_min": {
+          "value": 10,
+          "unit": "min",
+          "source": "input/design_basis.md §4.1"
+        }
+      },
+      "footprint": {
+        "L_mm": 3000,
+        "W_mm": 3000,
+        "H_mm": 3500,
+        "shape": "circle",
+        "source": "input/equipment_data.md §1"
+      },
+      "clearance_mm": 1000
+    },
+    {
+      "tag": "P-101",
+      "type": "pump",
+      "label": "급수 펌프",
+      "in": "S2",
+      "out": "S3",
+      "params": {
+        "eff": {
+          "value": 0.75,
+          "unit": "-",
+          "source": "input/equipment_data.md §2"
+        }
+      },
+      "footprint": {
+        "L_mm": 1800,
+        "W_mm": 800,
+        "H_mm": 1000,
+        "source": "input/equipment_data.md §2"
+      },
+      "clearance_mm": 1000
+    },
+    {
+      "tag": "E-101",
+      "type": "hx",
+      "label": "급수 가열기",
+      "hot_in": "S5",
+      "hot_out": "S6",
+      "cold_in": "S3",
+      "cold_out": "S4",
+      "params": {
+        "U_W_m2K": {
+          "value": 1500,
+          "unit": "W/m²K",
+          "source": "input/design_basis.md §5.2"
+        }
+      },
+      "footprint": {
+        "L_mm": 5000,
+        "W_mm": 1200,
+        "H_mm": 1500,
+        "source": "input/equipment_data.md §3"
+      },
+      "clearance_mm": 1000,
+      "pull_space_mm": 5000
+    },
+    {
+      "tag": "L-S3",
+      "type": "line",
+      "label": "펌프 토출 배관",
+      "s": "S3",
+      "params": {
+        "ID_mm": {
+          "value": 80,
+          "unit": "mm",
+          "source": "input/design_basis.md §6.4"
+        },
+        "vmax_m_s": {
+          "value": 3.0,
+          "unit": "m/s",
+          "source": "input/design_basis.md §6.3"
+        }
+      }
+    }
+  ]
+}

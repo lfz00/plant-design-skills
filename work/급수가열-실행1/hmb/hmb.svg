@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="690" font-family="sans-serif" font-size="12" data-hmb-sha256="d8cd02336eefa1aeb92890c66c6a6d097a3bd1c9fd4e29d3d726df89e6693082">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+<rect width="1240" height="690" fill="#fff"/>
+<polyline points="160,118 200,118 200,118 240,118" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="204" y="114" fill="#b00">S1</text>
+<polyline points="360,118 400,118 400,118 440,118" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="404" y="114" fill="#b00">S2</text>
+<polyline points="560,118 600,118 600,118 640,118" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="604" y="114" fill="#b00">S3</text>
+<polyline points="760,105.333 800,105.333 800,118 840,118" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="804" y="107.667" fill="#b00">S4</text>
+<polyline points="700,280 700,156" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="704" y="218" fill="#b00">S5</text>
+<polyline points="760,130.667 800,130.667 800,318 840,318" fill="none" stroke="#333" marker-end="url(#a)"/>
+<text x="804" y="220.333" fill="#b00">S6</text>
+<rect x="40" y="80" width="120" height="76" fill="#eef4fb" stroke="#333" stroke-dasharray="4 3"/>
+<text x="100.0" y="102" text-anchor="middle" font-weight="bold">FEED</text>
+<text x="100.0" y="122" text-anchor="middle">급수 공급</text>
+<rect x="240" y="80" width="120" height="76" fill="#eef4fb" stroke="#333"/>
+<text x="300.0" y="102" text-anchor="middle" font-weight="bold">T-101</text>
+<text x="300.0" y="122" text-anchor="middle">Q=0.0 kW</text>
+<rect x="440" y="80" width="120" height="76" fill="#eef4fb" stroke="#333"/>
+<text x="500.0" y="102" text-anchor="middle" font-weight="bold">P-101</text>
+<text x="500.0" y="122" text-anchor="middle">Q=26.0 kW</text>
+<rect x="640" y="80" width="120" height="76" fill="#eef4fb" stroke="#333"/>
+<text x="700.0" y="102" text-anchor="middle" font-weight="bold">E-101</text>
+<text x="700.0" y="122" text-anchor="middle">Q=0.0 kW</text>
+<rect x="840" y="80" width="120" height="76" fill="#eef4fb" stroke="#333" stroke-dasharray="4 3"/>
+<text x="900.0" y="102" text-anchor="middle" font-weight="bold">BLR</text>
+<text x="900.0" y="122" text-anchor="middle">보일러 입구</text>
+<rect x="640" y="280" width="120" height="76" fill="#eef4fb" stroke="#333" stroke-dasharray="4 3"/>
+<text x="700.0" y="302" text-anchor="middle" font-weight="bold">STM</text>
+<text x="700.0" y="322" text-anchor="middle">LP 증기</text>
+<rect x="840" y="280" width="120" height="76" fill="#eef4fb" stroke="#333" stroke-dasharray="4 3"/>
+<text x="900.0" y="302" text-anchor="middle" font-weight="bold">COND</text>
+<text x="900.0" y="322" text-anchor="middle">응축수 회수</text>
+<rect x="40" y="416" width="60" height="22" fill="#eee" stroke="#999"/>
+<text x="44" y="431">Stream</text>
+<rect x="100" y="416" width="120" height="22" fill="#eee" stroke="#999"/>
+<text x="104" y="431">From→To</text>
+<rect x="220" y="416" width="80" height="22" fill="#eee" stroke="#999"/>
+<text x="224" y="431">m [kg/s]</text>
+<rect x="300" y="416" width="70" height="22" fill="#eee" stroke="#999"/>
+<text x="304" y="431">T [°C]</text>
+<rect x="370" y="416" width="80" height="22" fill="#eee" stroke="#999"/>
+<text x="374" y="431">P [bar(a)]</text>
+<rect x="450" y="416" width="80" height="22" fill="#eee" stroke="#999"/>
+<text x="454" y="431">h [kJ/kg]</text>
+<rect x="530" y="416" width="80" height="22" fill="#eee" stroke="#999"/>
+<text x="534" y="431">rho [kg/m³]</text>
+<rect x="610" y="416" width="260" height="22" fill="#eee" stroke="#999"/>
+<text x="614" y="431">출처</text>
+<rect x="40" y="438" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="453">S1</text>
+<rect x="100" y="438" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="453">FEED→T-101</text>
+<rect x="220" y="438" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="453">10.000</text>
+<rect x="300" y="438" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="453">40.0</text>
+<rect x="370" y="438" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="453">1.013</text>
+<rect x="450" y="438" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="453">167.6</text>
+<rect x="530" y="438" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="453">992.2</text>
+<rect x="610" y="438" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="453">input/process_description.md §2.1 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))</text>
+<rect x="40" y="460" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="475">S2</text>
+<rect x="100" y="460" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="475">T-101→P-101</text>
+<rect x="220" y="460" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="475">10.000</text>
+<rect x="300" y="460" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="475">40.0</text>
+<rect x="370" y="460" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="475">1.013</text>
+<rect x="450" y="460" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="475">167.6</text>
+<rect x="530" y="460" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="475">992.2</text>
+<rect x="610" y="460" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="475">input/process_description.md §2.2 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))</text>
+<rect x="40" y="482" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="497">S3</text>
+<rect x="100" y="482" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="497">P-101→E-101</text>
+<rect x="220" y="482" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="497">10.000</text>
+<rect x="300" y="482" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="497">40.2</text>
+<rect x="370" y="482" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="497">20.000</text>
+<rect x="450" y="482" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="497">170.2</text>
+<rect x="530" y="482" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="497">993.0</text>
+<rect x="610" y="482" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="497">input/process_description.md §2.3, input/equipment_data.md §2 | h·rho: CoolProp 8.0.0 IF97 (T=40.22 °C, P=20.0 bar(a))</text>
+<rect x="40" y="504" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="519">S4</text>
+<rect x="100" y="504" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="519">E-101→BLR</text>
+<rect x="220" y="504" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="519">10.000</text>
+<rect x="300" y="504" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="519">120.0</text>
+<rect x="370" y="504" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="519">19.500</text>
+<rect x="450" y="504" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="519">505.0</text>
+<rect x="530" y="504" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="519">944.0</text>
+<rect x="610" y="504" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="519">input/process_description.md §2.4 | h·rho: CoolProp 8.0.0 IF97 (T=120.0 °C, P=19.5 bar(a))</text>
+<rect x="40" y="526" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="541">S5</text>
+<rect x="100" y="526" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="541">STM→E-101</text>
+<rect x="220" y="526" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="541">1.590</text>
+<rect x="300" y="526" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="541">151.8</text>
+<rect x="370" y="526" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="541">5.000</text>
+<rect x="450" y="526" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="541">2748.1</text>
+<rect x="530" y="526" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="541">2.7</text>
+<rect x="610" y="526" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="541">input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 1)</text>
+<rect x="40" y="548" width="60" height="22" fill="#fff" stroke="#999"/>
+<text x="44" y="563">S6</text>
+<rect x="100" y="548" width="120" height="22" fill="#fff" stroke="#999"/>
+<text x="104" y="563">E-101→COND</text>
+<rect x="220" y="548" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="224" y="563">1.590</text>
+<rect x="300" y="548" width="70" height="22" fill="#fff" stroke="#999"/>
+<text x="304" y="563">151.8</text>
+<rect x="370" y="548" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="374" y="563">5.000</text>
+<rect x="450" y="548" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="454" y="563">640.2</text>
+<rect x="530" y="548" width="80" height="22" fill="#fff" stroke="#999"/>
+<text x="534" y="563">915.3</text>
+<rect x="610" y="548" width="260" height="22" fill="#fff" stroke="#999"/>
+<text x="614" y="563">input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 0)</text>
+<text x="40" y="590">급수가열 계통 / 100% Load</text>
+<text x="40" y="608">작성: AI 초안 (검토 전)</text>
+<text x="40" y="626">검토: ________</text>
+<text x="40" y="644">승인: ________</text>
+</svg>

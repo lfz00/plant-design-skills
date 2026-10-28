@@ -1,0 +1,7 @@
+# 시스템 계산서 규칙 검사
+[OK] T-101: Q_m3h=36.28213 m³/h, V_m3=6.0470216 m³
+[OK] P-101: Q_m3h=36.28213 m³/h, dP_bar=18.987 bar, head_m=195.13085 m, hyd_kW=19.1358 kW, shaft_kW=25.5144 kW
+[OK] E-101: Q_hot_kW=3352.436 kW, Q_cold_kW=3348.4 kW, imbal_pct=0.12038912 %, dT1=31.84 °C, dT2=111.63 °C, LMTD=63.604729 °C, area_m2=35.095923 m²
+[OK] L-S3: Q_m3s=0.010070767 m³/s, A_m2=0.0050265482 m², v_m_s=2.0035155 m/s, judge=OK
+
+결과: PASS  (FAIL 0, WARN 0, 미확인 0)

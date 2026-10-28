@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>급수가열 계통 열평형도</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --paper: #f5f5f5; --paper2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
+      --rule: rgba(45,49,66,0.12); --accent: #bf4520; --sans: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, monospace; --serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; }
+    body { font-family: var(--sans); background: var(--paper); color: var(--ink); padding: 3rem 2rem; }
+    .frame { max-width: 1280px; margin: 0 auto; display: grid; gap: 1.75rem; }
+    .eyebrow { font-family: var(--mono); font-size: .66rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+    h1 { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+    h2 { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; letter-spacing: -.01em; margin-bottom: .75rem; }
+    .lede { color: var(--muted); font-size: .9rem; max-width: 70ch; margin-top: .5rem; line-height: 1.6; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg.dd { width: 100%; display: block; }
+    .cards { display: grid; gap: 12px; }
+    .card { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+    .card .k { font-family: var(--sans); font-size: .78rem; font-weight: 500; color: var(--muted); }  /* 한글 라벨: mono 슬롯 대신 12px sans 500 (style-guide Korean labels) */
+    .card .v { font-family: var(--mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .card .v small { font-size: .75rem; color: var(--muted); margin-left: 4px; }
+    .card p { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); margin-right: 6px; vertical-align: middle; }
+    .dot.a { background: var(--accent); }
+    .tbl { overflow-x: auto; border-top: 1px solid var(--ink); }
+    table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+    th { font-family: var(--sans); font-size: .75rem; color: var(--muted); font-weight: 500; text-align: left; padding: 10px 10px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    td.m { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+    td.u { color: #8a5a00; }
+    footer { border-top: 1px solid var(--rule); padding-top: 12px; color: var(--muted); font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sign { font-family: var(--sans); letter-spacing: 0; }
+    @media print { .diagram-container { overflow-x: visible; } svg.dd { min-width: 0 !important; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header><p class="eyebrow">Heat &amp; Mass Balance · Data flow + Sankey</p><h1>급수가열 계통 열평형도</h1></header>
+    <p class="lede">100% Load · 질량·에너지 수지 허용오차 0.1% / 0.5% (input/design_basis.md §3.2). 숫자는 hmb.json 에서만 옵니다.</p>
+    <section class="diagram-container">
+<svg class="dd" viewBox="0 0 1256 464" style="min-width:1256px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hmb-flow-title hmb-flow-desc">
+<title id="hmb-flow-title">급수가열 계통 열평형도</title>
+<desc id="hmb-flow-desc">7개 노드와 6개 스트림의 질량·에너지 흐름을 보여 주는 열평형도입니다.</desc>
+<defs>
+<marker id="hmb-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="hmb-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<!-- 화살표 먼저, 라벨, 그다음 노드 -->
+<path d="M 192,88 H 278" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#hmb-flow-arrow)"/>
+<path d="M 432,88 H 518" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#hmb-flow-arrow)"/>
+<path d="M 672,88 H 758" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#hmb-flow-arrow)"/>
+<path d="M 912,76 H 998" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#hmb-flow-arrow)"/>
+<path d="M 836,296 V 122" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#hmb-flow-arrow-accent)"/>
+<path d="M 912,100 H 948 Q 956,100 956,108 V 320 Q 956,328 964,328 H 998" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#hmb-flow-arrow)"/>
+<rect x="206" y="68" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="236" y="77" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S1 10 KG/S</text>
+<rect x="446" y="68" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="476" y="77" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S2 10 KG/S</text>
+<rect x="686" y="68" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="716" y="77" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S3 10 KG/S</text>
+<rect x="926" y="56" width="60" height="12" rx="2" fill="#f5f5f5"/>
+<text x="956" y="65" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S4 10 KG/S</text>
+<rect x="844" y="202" width="72" height="12" rx="2" fill="#f5f5f5"/>
+<text x="880" y="211" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S5 1.59 KG/S</text>
+<rect x="964" y="208" width="72" height="12" rx="2" fill="#f5f5f5"/>
+<text x="1000" y="217" fill="#5a6580" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">S6 1.59 KG/S</text>
+<rect x="40" y="56" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="56" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="48" y="62" width="44" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="70" y="71" fill="#5a6580" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BOUNDARY</text>
+<text x="116" y="90" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 공급</text>
+<text x="116" y="104" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">FEED</text>
+<rect x="280" y="56" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="280" y="56" width="152" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<rect x="288" y="62" width="28" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="302" y="71" fill="#4f5d75" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">TANK</text>
+<text x="356" y="90" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 탱크</text>
+<text x="356" y="104" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">T-101 · Q 0.0 kW</text>
+<rect x="520" y="56" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="520" y="56" width="152" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="528" y="62" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="542" y="71" fill="#2d3142" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">PUMP</text>
+<text x="596" y="90" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 펌프</text>
+<text x="596" y="104" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">P-101 · Q 25.6 kW</text>
+<rect x="760" y="56" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="760" y="56" width="152" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+<rect x="768" y="62" width="20" height="12" rx="2" fill="none" stroke="#bf4520" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="778" y="71" fill="#bf4520" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">HX</text>
+<text x="836" y="90" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수 가열기</text>
+<text x="836" y="104" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">E-101 · Q 0.0 kW</text>
+<rect x="1000" y="56" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1000" y="56" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="1008" y="62" width="44" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1030" y="71" fill="#5a6580" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BOUNDARY</text>
+<text x="1076" y="90" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">보일러 입구</text>
+<text x="1076" y="104" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">BLR</text>
+<rect x="760" y="296" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="760" y="296" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="768" y="302" width="44" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="790" y="311" fill="#5a6580" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BOUNDARY</text>
+<text x="836" y="330" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">LP 증기</text>
+<text x="836" y="344" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">STM</text>
+<rect x="1000" y="296" width="152" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="1000" y="296" width="152" height="64" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<rect x="1008" y="302" width="44" height="12" rx="2" fill="none" stroke="rgba(45,49,66,0.30)" stroke-opacity="0.4" stroke-width="0.8"/>
+<text x="1030" y="311" fill="#5a6580" font-size="7" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.08em" text-anchor="middle">BOUNDARY</text>
+<text x="1076" y="330" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">응축수 회수</text>
+<text x="1076" y="344" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">COND</text>
+<line x1="32" y1="412" x2="1224" y2="412" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="430" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">LEGEND</text>
+<rect x="112" y="422" width="16" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="136" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">공정 기기</text>
+<rect x="220" y="422" width="16" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+<text x="244" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">저장</text>
+<rect x="296" y="422" width="16" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="320" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">계통 경계</text>
+<rect x="404" y="422" width="16" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+<text x="428" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">주 열교환</text>
+<line x1="512" y1="427" x2="528" y2="427" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="536" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">스트림</text>
+<line x1="600" y1="427" x2="616" y2="427" stroke="#bf4520" stroke-width="1.2"/>
+<text x="624" y="431" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">주 열원</text>
+<text x="1224" y="431" fill="#4f5d75" font-size="13" font-style="italic" font-family="&#x27;Instrument Serif&#x27;, &#x27;Noto Serif&#x27;, &#x27;Noto Serif KR&#x27;, serif" text-anchor="end">100% Load</text>
+</svg>
+    </section>
+    <section class="cards" style="grid-template-columns: 1.1fr 1fr 0.9fr"><div class="card"><span class="k"><span class="dot"></span>경계 입구 에너지</span><span class="v">6,072.4<small>kW</small></span><p>경계에서 들어오는 m·h 합 + 외부 동력(펌프 등 duty &gt; 0)</p></div><div class="card"><span class="k"><span class="dot"></span>경계 출구 에너지</span><span class="v">6,068.4<small>kW</small></span><p>경계로 나가는 m·h 합</p></div><div class="card"><span class="k"><span class="dot a"></span>불일치 · 미확인</span><span class="v">+4.0<small>kW</small></span><p>+0.066% · 미확인 값 0개</p></div></section>
+    <section><h2>에너지 흐름</h2><div class="diagram-container">
+<svg class="dd" viewBox="0 0 960 488" style="min-width:960px" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hmb-sankey-title hmb-sankey-desc">
+<title id="hmb-sankey-title">급수가열 계통 에너지 흐름</title>
+<desc id="hmb-sankey-desc">경계 입구 에너지 6,072.4 kW 가 계통을 지나 경계 출구 6,068.4 kW 로 나가는 흐름을 띠 두께로 보여 줍니다.</desc>
+<defs>
+<marker id="hmb-sankey-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+<marker id="hmb-sankey-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+
+<text x="226" y="48" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.18em" text-anchor="middle">INLET  m·h</text>
+<text x="478" y="48" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.18em" text-anchor="middle">SYSTEM</text>
+<text x="730" y="48" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.18em" text-anchor="middle">OUTLET  m·h</text>
+<path d="M 232,300 C 352.0,300 352.0,300 472,300 L 472,380 C 352.0,380 352.0,380 232,380 Z" fill="#4f5d75" fill-opacity="0.18"/>
+<path d="M 232,404 C 352.0,404 352.0,380 472,380 L 472,384 C 352.0,384 352.0,408 232,408 Z" fill="#4f5d75" fill-opacity="0.18"/>
+<path d="M 484,96 C 604.0,96 604.0,72 724,72 L 724,312 C 604.0,312 604.0,336 484,336 Z" fill="#4f5d75" fill-opacity="0.18"/>
+<path d="M 484,336 C 604.0,336 604.0,336 724,336 L 724,384 C 604.0,384 604.0,384 484,384 Z" fill="#4f5d75" fill-opacity="0.18"/>
+<path d="M 232,72 C 352.0,72 352.0,96 472,96 L 472,300 C 352.0,300 352.0,276 232,276 Z" fill="#bf4520" fill-opacity="0.28"/>
+<rect x="220" y="72" width="12" height="204" fill="#2d3142"/>
+<text x="212" y="176" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="end">LP 증기</text>
+<text x="212" y="189" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="end">4,370.6 kW</text>
+<rect x="220" y="300" width="12" height="80" fill="#2d3142"/>
+<text x="212" y="342" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="end">급수 공급</text>
+<text x="212" y="355" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="end">1,676.2 kW</text>
+<rect x="220" y="404" width="12" height="4" fill="#2d3142"/>
+<text x="212" y="408" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="end">기타 · 외부 동력</text>
+<text x="212" y="421" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="end">25.6 kW</text>
+<rect x="472" y="96" width="12" height="288" fill="#2d3142"/>
+<text x="478" y="74" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="middle">급수가열 계통</text>
+<text x="478" y="87" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="middle">6,072.4 kW</text>
+<rect x="724" y="72" width="12" height="240" fill="#2d3142"/>
+<text x="744" y="194" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="start">보일러 입구</text>
+<text x="744" y="207" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="start">5,050.2 kW</text>
+<rect x="724" y="336" width="12" height="48" fill="#2d3142"/>
+<text x="744" y="362" fill="#2d3142" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="600" text-anchor="start">응축수 회수</text>
+<text x="744" y="375" fill="#4f5d75" font-size="9" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" text-anchor="start">1,018.2 kW</text>
+<line x1="32" y1="444" x2="928" y2="444" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<text x="32" y="462" fill="#4f5d75" font-size="8" font-family="&#x27;Geist Mono&#x27;, ui-monospace, monospace" letter-spacing="0.14em" text-anchor="start">LEGEND</text>
+<rect x="112" y="455" width="16" height="8" fill="#4f5d75" fill-opacity="0.18"/>
+<text x="136" y="463" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">에너지 흐름 m·h (kW)</text>
+<rect x="296" y="455" width="16" height="8" fill="#bf4520" fill-opacity="0.28"/>
+<text x="320" y="463" fill="#4f5d75" font-size="12" font-family="&#x27;Geist&#x27;, &#x27;Noto Sans KR&#x27;, &#x27;Apple SD Gothic Neo&#x27;, &#x27;Malgun Gothic&#x27;, system-ui, sans-serif" font-weight="500" text-anchor="start">가장 큰 열원</text>
+<text x="928" y="463" fill="#4f5d75" font-size="13" font-style="italic" font-family="&#x27;Instrument Serif&#x27;, &#x27;Noto Serif&#x27;, &#x27;Noto Serif KR&#x27;, serif" text-anchor="end">불일치 +4.0 kW (+0.066%) — 막대에 나타나지 않는 크기</text>
+</svg>
+</div></section>
+    <section><h2>스트림 표</h2><div class="tbl"><table><thead><tr><th>Stream</th><th>From → To</th><th>m kg/s</th><th>T °C</th><th>P bar(a)</th><th>h kJ/kg</th><th>ρ kg/m³</th><th>출처</th></tr></thead><tbody><tr><td class="m">S1</td><td>급수 공급 → 급수 탱크</td><td class="n">10.000</td><td class="n">40.00</td><td class="n">1.013</td><td class="n">167.62</td><td class="n">992.22</td><td class="m">input/process_description.md §2.1 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))</td></tr><tr><td class="m">S2</td><td>급수 탱크 → 급수 펌프</td><td class="n">10.000</td><td class="n">40.00</td><td class="n">1.013</td><td class="n">167.62</td><td class="n">992.22</td><td class="m">input/process_description.md §2.2 | h·rho: CoolProp 8.0.0 IF97 (T=40.0 °C, P=1.013 bar(a))</td></tr><tr><td class="m">S3</td><td>급수 펌프 → 급수 가열기</td><td class="n">10.000</td><td class="n">40.21</td><td class="n">20.000</td><td class="n">170.18</td><td class="n">992.97</td><td class="m">input/process_description.md §2.3, input/equipment_data.md §2 | h·rho: CoolProp 8.0.0 IF97 (T=40.21 °C, P=20.0 bar(a))</td></tr><tr><td class="m">S4</td><td>급수 가열기 → 보일러 입구</td><td class="n">10.000</td><td class="n">120.00</td><td class="n">19.500</td><td class="n">505.02</td><td class="n">943.98</td><td class="m">input/process_description.md §2.4 | h·rho: CoolProp 8.0.0 IF97 (T=120.0 °C, P=19.5 bar(a))</td></tr><tr><td class="m">S5</td><td>LP 증기 → 급수 가열기</td><td class="n">1.590</td><td class="n">151.84</td><td class="n">5.000</td><td class="n">2,748.11</td><td class="n">2.67</td><td class="m">input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 1)</td></tr><tr><td class="m">S6</td><td>급수 가열기 → 응축수 회수</td><td class="n">1.590</td><td class="n">151.84</td><td class="n">5.000</td><td class="n">640.19</td><td class="n">915.28</td><td class="m">input/process_description.md §2.5 | h·rho: CoolProp 8.0.0 IF97 (P=5.0 bar(a), 건도 0)</td></tr></tbody></table></div></section>
+    <footer><span>hmb.json sha256 70e8cbaedaba · diagram-design default skin</span><span class="sign">작성: AI 초안(검토 전) · 검토: ________ · 승인: ________</span></footer>
+  </div>
+</body>
+</html>

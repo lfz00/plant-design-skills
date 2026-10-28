@@ -1,0 +1,14 @@
+# 비밀 값 (API 키) - 절대 올리지 않는다. 이름만 적은 .env.example 은 올린다.
+.env
+
+# 파이썬이 자동으로 만드는 파일
+__pycache__/
+*.pyc
+
+# 내 PC에서만 쓰는 Claude 설정
+.claude/settings.local.json
+
+# Windows / 편집기 잡파일
+Thumbs.db
+desktop.ini
+~$*

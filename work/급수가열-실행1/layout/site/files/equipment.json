@@ -1,0 +1,160 @@
+{
+  "calc_spec_sha256": "02c334671440ca14ba3042cb7a7aafc31202056e92873fecc3d940d05179eed8",
+  "hmb_sha256": "d8cd02336eefa1aeb92890c66c6a6d097a3bd1c9fd4e29d3d726df89e6693082",
+  "items": [
+    {
+      "tag": "T-101",
+      "type": "vessel",
+      "label": "급수 탱크",
+      "results": {
+        "Q_m3h": {
+          "value": 36.28213,
+          "unit": "m³/h",
+          "cell": "CALC!C4"
+        },
+        "V_m3": {
+          "value": 6.0470216,
+          "unit": "m³",
+          "cell": "CALC!C5"
+        }
+      },
+      "footprint": {
+        "L_mm": 3000,
+        "W_mm": 3000,
+        "H_mm": 3500,
+        "shape": "circle",
+        "source": "input/equipment_data.md §1"
+      },
+      "clearance_mm": 1000,
+      "pull_space_mm": null,
+      "layout": true,
+      "unknowns": []
+    },
+    {
+      "tag": "P-101",
+      "type": "pump",
+      "label": "급수 펌프",
+      "results": {
+        "Q_m3h": {
+          "value": 36.28213,
+          "unit": "m³/h",
+          "cell": "CALC!C7"
+        },
+        "dP_bar": {
+          "value": 18.987,
+          "unit": "bar",
+          "cell": "CALC!C8"
+        },
+        "head_m": {
+          "value": 195.13085,
+          "unit": "m",
+          "cell": "CALC!C9"
+        },
+        "hyd_kW": {
+          "value": 19.1358,
+          "unit": "kW",
+          "cell": "CALC!C10"
+        },
+        "shaft_kW": {
+          "value": 25.5144,
+          "unit": "kW",
+          "cell": "CALC!C11"
+        }
+      },
+      "footprint": {
+        "L_mm": 1800,
+        "W_mm": 800,
+        "H_mm": 1000,
+        "source": "input/equipment_data.md §2"
+      },
+      "clearance_mm": 1000,
+      "pull_space_mm": null,
+      "layout": true,
+      "unknowns": []
+    },
+    {
+      "tag": "E-101",
+      "type": "hx",
+      "label": "급수 가열기",
+      "results": {
+        "Q_hot_kW": {
+          "value": 3352.436,
+          "unit": "kW",
+          "cell": "CALC!C13"
+        },
+        "Q_cold_kW": {
+          "value": 3348.0,
+          "unit": "kW",
+          "cell": "CALC!C14"
+        },
+        "imbal_pct": {
+          "value": 0.13232074,
+          "unit": "%",
+          "cell": "CALC!C15"
+        },
+        "dT1": {
+          "value": 31.84,
+          "unit": "°C",
+          "cell": "CALC!C16"
+        },
+        "dT2": {
+          "value": 111.62,
+          "unit": "°C",
+          "cell": "CALC!C17"
+        },
+        "LMTD": {
+          "value": 63.6013,
+          "unit": "°C",
+          "cell": "CALC!C18"
+        },
+        "area_m2": {
+          "value": 35.093623,
+          "unit": "m²",
+          "cell": "CALC!C19"
+        }
+      },
+      "footprint": {
+        "L_mm": 5000,
+        "W_mm": 1200,
+        "H_mm": 1500,
+        "source": "input/equipment_data.md §3"
+      },
+      "clearance_mm": 1000,
+      "pull_space_mm": 5000,
+      "layout": true,
+      "unknowns": []
+    },
+    {
+      "tag": "L-S3",
+      "type": "line",
+      "label": "펌프 토출 배관",
+      "results": {
+        "Q_m3s": {
+          "value": 0.010070808,
+          "unit": "m³/s",
+          "cell": "CALC!C21"
+        },
+        "A_m2": {
+          "value": 0.0050265482,
+          "unit": "m²",
+          "cell": "CALC!C22"
+        },
+        "v_m_s": {
+          "value": 2.0035236,
+          "unit": "m/s",
+          "cell": "CALC!C23"
+        },
+        "judge": {
+          "value": "OK",
+          "unit": "-",
+          "cell": "CALC!C24"
+        }
+      },
+      "footprint": null,
+      "clearance_mm": null,
+      "pull_space_mm": null,
+      "layout": false,
+      "unknowns": []
+    }
+  ]
+}

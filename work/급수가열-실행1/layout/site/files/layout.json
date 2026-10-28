@@ -1,0 +1,39 @@
+{
+  "title": {
+    "project": "급수가열 계통",
+    "title": "EQUIPMENT LAYOUT",
+    "dwg_no": "SP-001",
+    "rev": "A",
+    "scale": null
+  },
+  "site": {
+    "W_mm": 24000,
+    "H_mm": 12000,
+    "source": "input/design_basis.md §8.1"
+  },
+  "rules": {
+    "default_clearance_mm": 1000,
+    "source": "input/design_basis.md §7.1"
+  },
+  "equipment": "../system/equipment.json",
+  "place": [
+    {
+      "tag": "T-101",
+      "x_mm": 2000,
+      "y_mm": 4500,
+      "rot": 0
+    },
+    {
+      "tag": "P-101",
+      "x_mm": 7500,
+      "y_mm": 5600,
+      "rot": 0
+    },
+    {
+      "tag": "E-101",
+      "x_mm": 12000,
+      "y_mm": 5400,
+      "rot": 0
+    }
+  ]
+}

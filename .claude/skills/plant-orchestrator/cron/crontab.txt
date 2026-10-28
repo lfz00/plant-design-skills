@@ -1,0 +1,7 @@
+# macOS / Linux: crontab -e 에 붙여 넣는다. SK, W 를 절대경로로 바꾼다. 5분 주기, 1분씩 엇갈림.
+SK=/path/to/project/.claude/skills
+W=/path/to/project/work/demo
+0-59/5 * * * * python3 $SK/plant-orchestrator/cron/cron_tick.py --work $W --agent orchestrator
+1-59/5 * * * * python3 $SK/plant-orchestrator/cron/cron_tick.py --work $W --agent hmb
+2-59/5 * * * * python3 $SK/plant-orchestrator/cron/cron_tick.py --work $W --agent system
+3-59/5 * * * * python3 $SK/plant-orchestrator/cron/cron_tick.py --work $W --agent layout
