@@ -2363,14 +2363,34 @@ input: input/design_basis.md 9c0e44b1a2f3…
     liveOpen("orch", "hmb");
     setInterval(() => { if (!document.hidden && !views.app.hidden) liveRefresh(false); }, 3000);
   }
-  async function detectLive() {
-    if (!/^https?:$/.test(location.protocol)) return false;
-    const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname); // 호스팅(Vercel)이면 vercel.json 이 /api 를 백엔드로 잇는다. 답이 없으면 데모로 남는다
+  /* DATUM_HOSTED_PROBE — 호스팅(Vercel)이면 vercel.json 이 /api/* 를 https://test.turnonagi.com 으로 잇는다.
+     같은 출처의 /api/status(= STATUS_URL)가 에이전트 서버로 답할 때만 실제 모드로 연결한다. 아니면 이유를 보이고 데모로 두며 다시 확인한다. */
+  const STATUS_URL = "https://test.turnonagi.com/api/status", HOSTED = !/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  async function probeBackend() {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), HOSTED ? 8000 : 1500);
     try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), local ? 1500 : 5000);
-      const j = await fetch("/api/status", { signal: ctl.signal }).then((r) => r.json());
-      return j.live === true;
-    } catch { return false; }
+      const r = await fetch("/api/status", { signal: ctl.signal, cache: "no-store" });
+      if (!r.ok) return { ok: false, why: `HTTP ${r.status}` };
+      const j = await r.json().catch(() => null);
+      return j && j.live === true ? { ok: true, why: "" } : { ok: false, why: "에이전트 서버가 아닌 응답" };
+    } catch (e) { return { ok: false, why: e.name === "AbortError" ? "시간 초과" : "연결 실패" }; }
+    finally { clearTimeout(timer); }
+  }
+  function watchBackend(why) {
+    const chip = document.createElement("div");
+    chip.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:50;max-width:calc(100vw - 24px);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px;pointer-events:none";
+    chip.title = `확인 주소: ${STATUS_URL}`;
+    document.body.append(chip);
+    const note = (w) => { chip.textContent = `○ 백엔드 연결 대기 · ${w} · 15초마다 확인`; };
+    note(why);
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      const p = await probeBackend();
+      if (!p.ok) return note(p.why);
+      let n = 0; // 연결되면 새로 읽어 실제 모드로 연다. 되었다 안 되었다 해도 새로고침이 끝없이 이어지지 않게 세 번까지만
+      try { n = +sessionStorage.getItem("datumReload") || 0; sessionStorage.setItem("datumReload", String(n + 1)); } catch {}
+      if (n < 3) { clearInterval(timer); chip.textContent = "● 백엔드 연결됨 · 여는 중"; location.reload(); } else note("연결이 불안정합니다(자동 새로고침 중단)");
+    }, 15000);
   }
 
   /* ═════════ 진행 보드: md 인계로 파이프라인을 재구성하고, 진행 이벤트로 누가 무엇을 하는지 보여 준다 ═════════ */
@@ -2528,14 +2548,15 @@ input: input/design_basis.md 9c0e44b1a2f3…
   function startApp() { appStarted = true; if (L.on) liveStart(); else openAgent("orch", "review"); }
 
   (async () => {
-    L.on = await detectLive();
+    const web = /^https?:$/.test(location.protocol), first = web ? await probeBackend() : { ok: false, why: "" };
+    L.on = first.ok;
     if (L.on) {
       document.title = "Datum 워크스페이스";
       $$('[data-go="app"]').forEach((a) => { a.innerHTML = a.innerHTML.replace("데모 열기", "워크스페이스 열기").replace("datum plant 데모 열기", "datum plant 워크스페이스 열기"); });
-      $(".foot span").textContent = "datum / plant · 로컬 서버 · Gemini 에이전트";
+      $(".foot span").textContent = HOSTED ? "datum / plant · 백엔드 연결됨 (test.turnonagi.com) · Gemini 에이전트" : "datum / plant · 로컬 서버 · Gemini 에이전트";
       $("#replay span").textContent = "새로고침";
-      $("#login-msg").textContent = "로컬 서버 모드입니다. 로그인 없이 워크스페이스를 엽니다.";
-    }
+      $("#login-msg").textContent = HOSTED ? "백엔드(test.turnonagi.com)에 연결됐습니다. 로그인 없이 워크스페이스를 엽니다." : "로컬 서버 모드입니다. 로그인 없이 워크스페이스를 엽니다.";
+    } else if (web && HOSTED) watchBackend(first.why);
     miniRender();
     show(location.hash.slice(1) || (L.on ? "app" : "home"));
   })();
