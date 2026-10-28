@@ -6,9 +6,10 @@
 외부 공개(선택): 기본은 127.0.0.1 전용이다. 프론트를 Vercel 에 두고 이 서버를 test.turnonagi.com 같은 주소로 열 때만 쓴다 —
       DATUM_HOST (바인딩 주소, 컨테이너·역프록시 뒤에서는 0.0.0.0) · DATUM_ALLOWED_HOSTS (허용할 Host, 쉼표) · DATUM_ALLOWED_ORIGINS (허용할 Origin 전체 주소, 쉼표).
       이 서버에는 로그인이 없다. 외부에 열면 앞단(역프록시·접근 제어)에서 막아야 한다.
+포트 안전: turnonagi.com(nginx·백엔드)이 같은 PC 에서 돈다. 그쪽 포트(RESERVED_PORTS)나 이미 떠 있는 포트에는 붙지 않고 종료한다.
 작업 폴더: work/<프로젝트>/  input/ · hmb/ · system/ · layout/ · _handoff/(md 트리거) · _harness/
 """
-import json, os, re, shutil, sys, threading, urllib.parse
+import json, os, re, shutil, socket, sys, threading, urllib.parse
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -147,16 +148,50 @@ def message(req):
     return {"ok": True, "trigger": p.name}
 
 
+# 같은 PC 에서 도는 turnonagi.com 이 쓰는 포트: nginx 80·9080, 프론트 3001-3003, 백엔드 5001-5003·6001-6003·7001-7003·8001-8003,
+# 임베딩 8080, 로컬 LLM 11434, cloudflared 지표 20241. 여기에 붙으면 그쪽과 섞이거나 가로채므로 서버를 올리지 않는다.
+RESERVED_PORTS = {80, 443, 3001, 3002, 3003, 5001, 5002, 5003, 6001, 6002, 6003, 7001, 7002, 7003, 8001, 8002, 8003, 8080, 9080, 11434, 20241}
+
+
+class DatumServer(ThreadingHTTPServer):
+    """이미 쓰는 포트에는 붙지 않는다. 기본값(SO_REUSEADDR)은 Windows 에서 nginx 같은 서비스와 같은 포트를 조용히 공유한다."""
+    allow_reuse_address = os.name != "nt"  # 리눅스(컨테이너)는 재시작 때 TIME_WAIT 때문에 필요하고, 살아 있는 리스너와는 공유되지 않는다
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # Windows 전용: 0.0.0.0 끼리뿐 아니라 127.0.0.1 로 떠 있는 서비스 위에 겹쳐 붙는 것도 막는다
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def port_guard():
+    """서버를 올리면 안 되는 사유를 돌려준다(없으면 None). 0.0.0.0 으로 떠 있는 서비스 위에 127.0.0.1 로 겹쳐 붙는 것은 소켓 옵션으로 못 막아서 직접 접속해 본다."""
+    if PORT in RESERVED_PORTS:
+        return f"포트 {PORT} 은 turnonagi.com 쪽 서비스가 쓰는 포트다. DATUM_PORT 를 바꾼다."
+    for host in ("127.0.0.1", "::1"):
+        try:
+            socket.create_connection((host, PORT), timeout=0.5).close()
+        except OSError:
+            continue
+        return f"포트 {PORT} 에 이미 다른 프로그램이 떠 있다({host}). 그 서비스를 건드리지 않으려고 서버를 올리지 않는다."
+    return None
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "DatumPlatform/1.0"
 
     def log_message(self, fmt, *args):
         pass
 
+    _rejected = set()
+
     def _ok_host(self):
         host = (self.headers.get("Host") or "").split(":")[0].lower()
         origin = self.headers.get("Origin")
-        return host in ALLOWED_HOSTS and (origin is None or origin.rstrip("/").lower() in ALLOWED_ORIGINS)
+        ok = host in ALLOWED_HOSTS and (origin is None or origin.rstrip("/").lower() in ALLOWED_ORIGINS)
+        if not ok and (host, origin) not in self._rejected:  # 같은 조합은 한 번만 — 외부 접속이 왜 막히는지 서버 창에서 보이게
+            self._rejected.add((host, origin))
+            print(f"  [거절] Host={host!r} Origin={origin!r} {self.command} {self.path.split('?')[0]}", flush=True)
+        return ok
 
     def _send(self, code, body, ctype, extra=None):
         self.send_response(code)
@@ -221,6 +256,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"cron": lines, "loop": agents.rd(W / "_harness/loop_log.md")})
         except ValueError as e:
             return self._json(400, {"error": str(e)})
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except Exception as e:  # 예외로 연결이 끊기면 화면이 서버가 없다고 보고 데모로 떨어진다
+            return self._json(500, {"error": llm.redact(type(e).__name__)})
         self._json(404, {"error": "not found"})
 
     def do_POST(self):
@@ -281,6 +320,10 @@ def main():
             stream.reconfigure(errors="replace")
         except Exception:
             pass
+    why = port_guard()
+    if why:
+        print(f"[중단] {why}", flush=True)
+        sys.exit(1)
     WORK.mkdir(exist_ok=True)
     st = llm.status()
     print(f"Datum 플랫폼 서버: http://{HOST}:{PORT}  (종료: Ctrl+C)")
@@ -299,8 +342,13 @@ def main():
             built, failed = [n for n, s, _ in res if s == "built"], [f"{n}({d})" for n, s, d in res if s == "fail"]
             if built or failed:
                 print(f"  성과품  {p.name}: " + (f"새로 만듦 {', '.join(built)}" if built else "") + (f" · 실패 {', '.join(failed)}" if failed else ""))
+    try:
+        httpd = DatumServer((HOST, PORT), Handler)
+    except OSError as e:  # 크론을 켜기 전에 실패해야 한다
+        print(f"[중단] {HOST}:{PORT} 에 붙지 못했다 ({e}). 다른 프로그램이 쓰는 포트일 수 있다.", flush=True)
+        sys.exit(1)
     SCHED.start()
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    httpd.serve_forever()
 
 
 if __name__ == "__main__":

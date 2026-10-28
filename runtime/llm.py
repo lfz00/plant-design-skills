@@ -3,7 +3,7 @@
 모델: .env 의 GEMINI_MODEL, 없으면 models.list 에서 고른 Flash 계열.
 시험 모드: DATUM_LLM_FIXTURES=<폴더> 이면 네트워크 대신 <폴더>/<task>.json 을 응답으로 쓴다 (키 없이 파이프라인 시험용).
 """
-import json, os, re, time, urllib.error, urllib.request
+import json, os, re, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
 API = "https://generativelanguage.googleapis.com/v1beta"
@@ -60,16 +60,40 @@ def model():
     return pick
 
 
-def status():
-    if os.environ.get("DATUM_LLM_FIXTURES"):
-        return {"hasKey": True, "model": "fixtures", "ok": True, "message": "시험 모드(fixtures)"}
-    if not key():
-        return {"hasKey": False, "model": None, "ok": False, "message": ".env 에 GEMINI_API_KEY 가 없습니다"}
+_status_cache = {"val": None, "at": 0.0, "busy": False}
+STATUS_TTL_OK, STATUS_TTL_FAIL = 60, 10  # 화면이 3초마다 /api/status 를 부르므로 Gemini 확인은 캐시한다
+
+
+def _probe():
     try:
         _req("GET", "models?pageSize=1", timeout=15)
         return {"hasKey": True, "model": model(), "ok": True, "message": "연결됨"}
     except LLMError as e:
         return {"hasKey": True, "model": None, "ok": False, "message": str(e)}
+    except Exception as e:  # 읽기 타임아웃 등 — 상태 조회가 예외로 끊기면 화면이 데모로 떨어진다
+        return {"hasKey": True, "model": None, "ok": False, "message": f"Gemini 확인 실패: {type(e).__name__}"}
+
+
+def _refresh():
+    try:
+        _status_cache.update(val=_probe(), at=time.time())
+    finally:
+        _status_cache["busy"] = False
+
+
+def status():
+    """Gemini 확인은 캐시한다. 만료되면 지난 값을 바로 돌려주고 뒤에서 새로 확인한다(상태 조회가 Gemini 를 기다리지 않게)."""
+    if os.environ.get("DATUM_LLM_FIXTURES"):
+        return {"hasKey": True, "model": "fixtures", "ok": True, "message": "시험 모드(fixtures)"}
+    if not key():
+        return {"hasKey": False, "model": None, "ok": False, "message": ".env 에 GEMINI_API_KEY 가 없습니다"}
+    c = _status_cache
+    if c["val"] is None:  # 서버를 켤 때 한 번 데워 둔다(main 이 부른다)
+        c.update(val=_probe(), at=time.time())
+    elif time.time() - c["at"] > (STATUS_TTL_OK if c["val"]["ok"] else STATUS_TTL_FAIL) and not c["busy"]:
+        c["busy"] = True
+        threading.Thread(target=_refresh, daemon=True).start()
+    return c["val"]
 
 
 def _extract_json(text):

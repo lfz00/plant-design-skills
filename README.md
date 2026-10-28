@@ -31,7 +31,7 @@ human ◀─package/escalate─ orchestrator ◀─review/stale/blocked─┘
 ## 실제 실행 (Gemini)
 
 1. `.env` 에 `GEMINI_API_KEY` 를 넣는다(이름은 `.env.example` 참고). 모델은 비우면 자동 선택(선호 `gemini-3.8-flash`).
-2. `start_platform.bat` 더블클릭 → http://127.0.0.1:8780/#app 이 열린다.
+2. `start_platform.bat` 더블클릭 → `.env` 의 `DATUM_PORT`(없으면 8780) 주소로 `/#app` 이 열린다. 그 포트를 다른 프로그램이 쥐고 있으면 건드리지 않고 멈춘다.
 3. 왼쪽 프로젝트 메뉴에서 새 프로젝트를 만든다. "예시 문서 넣기"를 켜면 급수가열 계통 자료(`runtime/samples/feedwater`)가 `input/` 에 들어간다. 자료함 메뉴에서 md·txt·csv·json 문서를 더 올릴 수 있다.
 4. **설계 총괄**에게 업무를 적어 보낸다 → `_handoff/0001_human__orchestrator__task.md` 가 생기고, 서버 안 크론(기본 10초)이 총괄 → HMB → 총괄(게이트·레드팀·판정) → 시스템 → … → 사람(검토 패키지) 순서로 md 를 주고받는다.
 5. **단일 에이전트**: HMB 작성 / 시스템 계산 / Layout 설계를 골라 보내면 그 에이전트만 돌고 결과 md 가 바로 사람에게 온다(앞 단계 산출물이 있어야 한다).
