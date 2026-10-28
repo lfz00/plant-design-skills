@@ -2551,14 +2551,14 @@ input: input/design_basis.md 9c0e44b1a2f3…
     const web = /^https?:$/.test(location.protocol), first = web ? await probeBackend() : { ok: false, why: "" };
     L.on = first.ok;
     if (L.on) {
-      document.title = "Datum 워크스페이스";
+      if (!HOSTED) document.title = "Datum 워크스페이스"; // 호스팅은 타이틀(홈)에서 시작하므로 탭 제목도 그대로 둔다. 워크스페이스에 들어가면 진행 상태로 바뀐다
       $$('[data-go="app"]').forEach((a) => { a.innerHTML = a.innerHTML.replace("데모 열기", "워크스페이스 열기").replace("datum plant 데모 열기", "datum plant 워크스페이스 열기"); });
       $(".foot span").textContent = HOSTED ? "datum / plant · 백엔드 연결됨 (test.turnonagi.com) · Gemini 에이전트" : "datum / plant · 로컬 서버 · Gemini 에이전트";
       $("#replay span").textContent = "새로고침";
       $("#login-msg").textContent = HOSTED ? "백엔드(test.turnonagi.com)에 연결됐습니다. 로그인 없이 워크스페이스를 엽니다." : "로컬 서버 모드입니다. 로그인 없이 워크스페이스를 엽니다.";
     } else if (web && HOSTED) watchBackend(first.why);
     miniRender();
-    show(location.hash.slice(1) || (L.on ? "app" : "home"));
+    show(location.hash.slice(1) || (L.on && !HOSTED ? "app" : "home")); /* DATUM_HOSTED_HOME — 호스팅은 백엔드가 답해도 타이틀(홈)에서 시작한다. #app 으로 직접 들어갈 수는 있다 */
   })();
 })();
 </script>

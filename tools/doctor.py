@@ -91,8 +91,10 @@ def check_install(m):
             add("런타임", f".env {k}", True, "설정됨" if names.get(k) else "기본값 사용")
     page = ROOT / "platform/index.html"  # 화면 파일을 통째로 다시 쓰면 Vercel 연결(호스팅 판별)이 조용히 사라진다. vercel.json 과 한 쌍
     if page.is_file():
-        ok = "DATUM_HOSTED_PROBE" in page.read_text(encoding="utf-8")
-        add("런타임", "화면 호스팅 판별", ok, "있음(DATUM_HOSTED_PROBE)" if ok else "없음 → platform/index.html 에 Vercel 연결 코드(probeBackend)를 되살린다. CLAUDE.md 프론트 호스팅 참고")
+        src = page.read_text(encoding="utf-8")
+        for mark, what in (("DATUM_HOSTED_PROBE", "화면 호스팅 판별"), ("DATUM_HOSTED_HOME", "호스팅 시작 화면(타이틀)")):
+            ok = mark in src
+            add("런타임", what, ok, f"있음({mark})" if ok else f"없음 → platform/index.html 에서 {mark} 부분을 되살린다. CLAUDE.md 프론트 호스팅 참고")
     return {n: find_app(a) for n, a in m["apps"].items()}
 
 
