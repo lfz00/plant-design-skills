@@ -85,6 +85,7 @@ HMB → 시스템 계산서(xlsx) → Layout 도면(dxf)을 만드는 에이전�
 |---|---|---|
 | 업무 정의·근거 | `에이전트_기획서.md` | 이 파일 · `지시문.md` 의 상위 문서 |
 | 에이전트 Task List | `지시문.md` | 기획서 3항 + 각 `SKILL.md` |
+| 제출용 사본 | 루트 `SKILL.md`(총괄 스킬) · `제출물/` (`CLAUDE.md` · `지시문.md` · `skills/*/SKILL.md` 4개) | 루트 `CLAUDE.md` · `지시문.md` · `.claude/skills/*/SKILL.md`. 사본은 직접 고치지 않고 원본을 고친 뒤 다시 복사 |
 | 도메인 스킬 4개 | `.claude/skills/{hmb-diagram,system-calc,layout-drawing,plant-orchestrator}/` | 각 `SKILL.md`, `기획서.md`, `scripts/`, `examples/` |
 | 기반 레이어 4개 (skills.sh) | `.claude/skills/{drawio-skill,xlsx,dxf,diagram-design}/` | 상류 저장소 · 설치 기록 `skills-lock.json` |
 | 다이어그램 성과품 | `hmb/hmb.html` · `system/system.html` (`hmb-diagram/scripts/dd.py` 공용 스킨) | diagram-design **기본 스킨** — 사용자가 선택함(2026-10-28), 스타일 게이트는 다시 묻지 않는다 |
